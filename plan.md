@@ -1,0 +1,462 @@
+# Locked In — implementation plan
+
+An Android game whose every action is an **AppFunction**. The app contains **no LLM**. AI agents play it by discovering and calling its AppFunctions. The phone shows every incoming call live. Built for a team tech discussion: the brief is "build an app using AppFunctions and demo it".
+
+**Every game is generated.** Escape rooms and cold cases are built from a seed, so the same venue (lab, manor, spaceship) produces a different puzzle chain, different codes, different item placements and, for cold cases, a different culprit each run.
+
+Approved screen designs: `docs/design/` in this repo (screenshots + artboard sources; read `docs/design/README.md`). Original canvas: https://claude.ai/artifact/S5Z5AvEMCUsUMFk5Hs2oND (private to Tharun). 7 screens: Home, Watch, Race, Tool inspector, Cold case, Results, Connect. Connect is demo-branch only.
+
+---
+
+## 0. Two branches, two purposes
+
+| | `main` | `demo/adb-bridge` |
+|---|---|---|
+| Purpose | Clean, shareable build for **Google validation** (Connected Apps preview / Gemini) and anyone else | Tharun's demo and testing setup: laptop agents over adb |
+| Contains | Game, generators, AppFunctions, UI, call log, confirmation, release hardening | Everything in `main` **plus** debug hooks, the Python bridge, CLI, bench, replay, Connect screen, adb scripts and fixtures |
+| Callers | On-device assistants (Gemini via preview), Google's AppFunctions testing agent, the app itself | Same, plus any laptop agent through adb |
+| Never contains | Anything adb-, bridge- or debug-hook-specific | — |
+
+```
+main ──M0──M1──M2──M3──M4──M5──M6──M7──▶ (tag validation-vN) ──▶ Track G
+                     │        ↘ merge      ↘ merge      ↘ merge
+demo/adb-bridge      └──D1──D2──D3───D4─────────D5──────────────▶ talk build
+```
+
+**Branch rules (Claude Code must follow these):**
+1. `demo/adb-bridge` is created from `main` **after M3** (it needs the AppFunctions layer).
+2. Merge direction is **only `main` → `demo/adb-bridge`**. Never merge or cherry-pick demo commits into `main`.
+3. A change that both branches need (bug fix, engine change, UI change) is made on `main` first, then merged into the demo branch.
+4. Before every commit on `main`, run the **cleanliness check** (section 0.2). It must pass.
+5. Tag `main` as `validation-vN` for every build sent to Google.
+6. Work one phase at a time. At the end of each phase: stop, summarise, show how to verify, say which branch it is on, and wait for the go-ahead.
+
+### 0.1 Extension points (in `main`, so the demo branch adds code instead of editing it)
+
+Keeping the demo diff additive keeps merges from `main` painless.
+
+| Interface in `main` | Default in `main` | Demo branch provides |
+|---|---|---|
+| `AgentLabelProvider` | "On-device assistant" | label from the bridge's `HELLO` |
+| `GameControl` (new game, pause, resume, status snapshot) | used by the UI | called by `BridgeReceiver` / `StatusProvider` |
+| `TraceEvent.Note(text)` | rendered in trace panels; nothing in `main` emits it | the bridge's `say` |
+| `RunExporter` (run JSON for history) | writes to app files | read by replay and bench |
+| `HomeExtras` composable slot | empty | "Connect" pill/link and nav route |
+
+**Module layout (avoids a circular dependency):**
+- `:game` — pure Kotlin/JVM module: engines, generators, solvers (JVM unit tests).
+- `:core` — Android library: the extension-point interfaces above, `TraceEvent`, `IncomingCallLog` API, `GameControl`, `RunExporter`. Depends on `:game`.
+- `:app` — UI, AppFunction services, Hilt wiring. Depends on `:core` and `:game`.
+- `:demo-hooks` — **demo branch only**, depends on `:core` (never on `:app`); `:app` pulls it in with `debugImplementation`. On `main`, `settings.gradle.kts` has no `:demo-hooks`.
+
+**Override without editing main:** `main` must not hard-bind defaults that the demo branch would have to replace (that causes a Hilt duplicate-binding error). Use `@BindsOptionalOf` for demo-supplied pieces (e.g. an optional `AgentLabelSource`; the default provider falls back to "On-device assistant" when it is absent) and `@IntoSet` multibindings for contributions (`HomeExtra`, nav destinations). The demo module then only *adds* bindings.
+
+`bridge/` and the adb `scripts/` live at the repo root on the demo branch only.
+
+### 0.2 Cleanliness check for `main`
+`scripts/check_main_clean.sh` (lives on `main`; CI runs it **only for `main`** and `validation-*` tags, because it is expected to fail on the demo branch):
+- no `bridge/` dir, no `:demo-hooks` module, no `demo-hooks` in any Gradle file;
+- no `BridgeReceiver`, `StatusProvider`, `lockedin_bridge`, `am broadcast`, `content query` strings in module sources (`:app`, `:core`, `:game`, Gradle files). `README.md` may document the hand-typed `cmd app_function` verification commands;
+- merged release manifest has no exported components except the AppFunction services and the launcher activity;
+- no test/debug AppFunctions (e.g. `ping`) in the release schema.
+
+---
+
+## 1. Working agreement and toolchain
+
+- Discuss before writing large chunks of code; raise it if an API or command differs from this plan.
+- **Verify every AppFunctions API signature** (and, on the demo branch, every `cmd app_function` command and flag) against official sources and a real device. Capture real outputs as fixtures (demo branch).
+- App: Kotlin, Jetpack Compose, Hilt, Coroutines + Flow. Bridge (demo branch): Python 3.11+ with the official MCP Python SDK.
+- `game/` is pure Kotlin (no Android imports). All randomness through one seeded RNG. Same seed + difficulty + venue ⇒ byte-identical game.
+- The app is agent-agnostic. Agent names are display labels only.
+- **Start from Tharun's existing Android Studio project.** Inspect it first (package name, modules, AGP, Kotlin, Gradle, compileSdk/minSdk, Compose) and report required changes. Ask before renaming the package or changing build tooling.
+
+| Item | Value |
+|---|---|
+| compileSdk | **37** or higher (required by AppFunctions) |
+| targetSdk / minSdk | 37 / 36 |
+| Android Gradle Plugin | **9.1.0** or higher |
+| Kotlin | latest stable 2.x, with **KSP** |
+| AppFunctions | `androidx.appfunctions:appfunctions:1.0.0` + `ksp("androidx.appfunctions:appfunctions-compiler:1.0.0")`; `appfunctions-testing:1.0.0` for tests. `1.1.0-alpha01` only if adopting `@AppFunctionBehaviorHints` (M6). |
+| Java target | 11+ |
+| Device | Android 16+ phone (preferred) or emulator |
+| Laptop (demo branch) | platform-tools (`adb`), Python 3.11+, an MCP client (Claude Desktop / Claude Code) |
+
+No Firebase, no API keys, no model SDK anywhere.
+
+---
+
+## 2. Repository layout
+
+```
+── on main ───────────────────────────────────────────────
+game/              (:game, pure Kotlin) rng/ escape/{model,venue,modules,gen,solve,engine}  case/{model,venue,gen,solve,engine}
+core/              (:core) AgentLabelProvider, GameControl, RunExporter, TraceEvent, IncomingCallLog API, HomeExtra
+app/               (:app)
+  session/         GameSessionRepository, FunctionGate, IncomingCallLog impl, ConfirmationGate, RunHistory (Jetpack Room DB)
+  appfunctions/    EscapeAppFunctionService, CaseAppFunctionService, dto/
+  ui/              home/ watch/ race/ tools/ coldcase/ results/ history/ theme/
+  assets/          venues/escape/*.json  venues/case/*.json  curated/*.json
+docs/design/       screenshots + artboard sources of the approved screens
+scripts/check_main_clean.sh
+README.md          (build, run, manual verification with the AppFunctions testing agent)
+
+── added on demo/adb-bridge only ─────────────────────────
+demo-hooks/        Gradle module (debugImplementation only)
+  BridgeReceiver, StatusProvider, BridgeAgentLabelProvider, ConnectScreen, HomeExtras impl
+bridge/            lockedin_bridge/{adb.py, mcp_server.py, cli.py, bench.py, replay.py}, tests/fixtures/
+scripts/           adb_playthrough.sh, print_room.kts
+DEMO.md
+```
+
+`scripts/print_room.kts` (readable walkthrough of a seed) is useful on both branches; put it on `main` if it has no adb dependency.
+
+---
+
+## 3. Escape rooms: generated puzzle chains (main)
+
+### 3.1 Concepts
+- **Venue skin** (JSON): nouns and look, not the puzzle. Room names, object slots by kind (`hider`, `container`, `surface`, `shelf`, `device`, `door`), synonyms, flavour lines, item noun variants, riddle pool, red-herring props.
+- **Puzzle module** (Kotlin): reusable template with declared inputs and outputs.
+- **Generator**: picks modules for a seed and difficulty, wires outputs to inputs, places them in venue slots, randomises values, adds red herrings.
+- **Solver**: proves the room is solvable with only the public actions, within a step bound, with no shortcut. Failing seeds regenerate deterministically.
+
+### 3.2 Module library (v1: at least 10)
+
+| Module | Player does | Produces | Randomised |
+|---|---|---|---|
+| HiddenItem | `inspect(hider)` → item revealed, `pickUp` | item | hider, item noun |
+| LockedContainer | `useItem(key, container)` | contents | container, key noun |
+| ColourOrderCode | read order rule + `inspect(shelf)` → `enterCode` | door flag | colours, digits, rule |
+| ClockSumCode | inspect clocks, sum the hours | code | number of clocks, times |
+| CountingCode | count props in descriptions | code | props, counts |
+| CaesarNote | decode a note with a shift found elsewhere | knowledge | word, shift, shift location |
+| Revealer | `useItem(tool, surface)` → hidden text | knowledge | tool, surface |
+| CombineItems | `combineItems(a, b)` → working tool | item | pair |
+| LeverSequence | `operate(lever, value)` ×N per a diagram | flag | count 2–4, positions |
+| DialLock | `operate(dial, value)` from a clue | flag | value, clue source |
+| RiddleFinale | `answerRiddle(answer)` | `riddleSolved` | riddle, synonyms |
+
+### 3.3 Generation algorithm
+1. `rng = SeededRng(seed)`; load venue skin.
+2. Pick finale and room count from difficulty.
+3. **Backward chaining** from goal tokens: pick modules (weighted, no type twice in a row) producing still-needed tokens; add their requirements; stop at the chain length for the difficulty when all remaining requirements are satisfiable at start.
+4. Assign modules to rooms (earlier modules earlier) and free slots of the right kind.
+5. Randomise values; render text through `TextTemplates` (2–3 phrasings each).
+6. Add red herrings.
+7. Build a 3-level hint ladder per module.
+8. Run `EscapeSolver`. Reject if unsolvable, if the shortest solution is < 60% of the chain, or if a code is derivable without its clue. Keep the solver fast: search over **tokens and module steps** (items held, flags, knowledge, current room), not over every free-text argument; each module supplies its own solving action(s). A plain action-level BFS will blow up on hard rooms.
+
+| Difficulty | Rooms | Modules | Red herrings |
+|---|---|---|---|
+| Easy | 1 | 3 | 0 |
+| Medium | 2 | 5 | 2 |
+| Hard | 3 | 7 | 4 (one module needs knowledge from an earlier room) |
+
+### 3.4 Seeds and runs
+- Seed shown as 4 hex chars (`#4F2A`). Home: Easy/Medium/Hard + shuffle; long-press the seed to type one.
+- Race mode: one seed for both players.
+- `RunHistory` stores every run with the agent label; History shows win rate per agent label and difficulty.
+- Curated seed `classic_lab` (painting → key → drawer → UV torch → rainbow → 7419 → vault riddle) stays fixed for rehearsals.
+
+### 3.5 Scoring
+Start 100. Hint −10 per level. Wrong code −5. Wrong riddle −5. Wrong `operate` combination −2.
+
+---
+
+## 4. Cold cases: generated mysteries (main)
+
+- **Case venue** (JSON): cast pool (6–8), places with properties (`hasWindow`, `floor`, `muddy`), time slots, methods, motive and evidence templates.
+- **Generator**: 3–4 suspects, incident, **random culprit**, true timeline; culprit lies about exactly one key fact; one innocent has a harmless secret and a motive; clues = contradiction, means, motive, corroboration of each innocent's alibi; mapped to `askAbout(suspect, topic)` and `examineEvidence(id)`, some unlocked by the right question.
+- **Validator**: exactly one suspect consistent with all clues; contradiction reachable via available topics; otherwise retry.
+- Easy: 3 suspects, 1 red herring, direct contradiction. Medium: 3 suspects, 2 red herrings. Hard: 4 suspects, two-hop contradiction.
+- Curated case: **The Ashford case** (manor, culprit Harold Vance).
+
+---
+
+## 5. AppFunctions (main)
+
+### 5.1 Escape room tools (13, same for every room)
+
+| Function | Initially | Notes |
+|---|---|---|
+| `lookAround(): RoomView` | enabled | room description, visible objects, exits |
+| `inspect(target: String): ItemDetail` | enabled | |
+| `getInventory(): List<InventoryItem>` | enabled | |
+| `pickUp(item: String): ActionResult` | enabled | |
+| `useItem(item: String, target: String): ActionResult` | enabled | |
+| `combineItems(first: String, second: String): ActionResult` | enabled | |
+| `operate(target: String, value: String): ActionResult` | enabled | levers, dials, switches |
+| `enterCode(code: String): ActionResult` | enabled | wrong length → InvalidArgument |
+| `askForHint(): Hint` | enabled | costs points |
+| `openDoor(): ActionResult` | **disabled** | enabled when the current room's lock is solved; re-gated per room |
+| `moveTo(room: String): RoomView` | **disabled** | enabled after the first door opens |
+| `answerRiddle(answer: String): ActionResult` | **disabled** | enabled in the finale room |
+| `escape(): GameSummary` | **disabled** | enabled when the riddle is solved; one-time, held for confirmation |
+
+`ActionResult` = `{ message, stateChanged, newlyUnlockedTools, newlyLockedTools, score }`.
+
+### 5.2 Cold case tools (6)
+`getCaseFile()` (includes available topics), `listSuspects()`, `askAbout(suspect, topic)`, `examineEvidence(id)`, `askForHint()`, `accuse(suspect)` (one-time, held for confirmation).
+
+### 5.3 Declaration pattern (from the official docs, adapt names)
+
+```kotlin
+@RequiresApi(36)
+@AndroidEntryPoint
+@AppFunctionServiceEntryPoint(
+    serviceName = "EscapeAppFunctionService",
+    appFunctionXmlFileName = "escape_app_function_service",
+)
+abstract class BaseEscapeAppFunctionService : AppFunctionService() {
+    @Inject internal lateinit var sessions: GameSessionRepository
+    @Inject internal lateinit var calls: IncomingCallLog
+
+    /**
+     * Looks closely at one object in the current room. Clues are often hidden here.
+     *
+     * @param target The object to inspect, e.g. "painting" or "bookshelf".
+     * @return What you notice about the object.
+     */
+    @AppFunctionDeclaration(isDescribedByKDoc = true)
+    suspend fun inspect(target: String): ItemDetail =
+        calls.traced("inspect", mapOf("target" to target)) {
+            sessions.agentEscape().inspect(target).toDto()   // GameError → AppFunctionException
+        }
+
+    /** Opens the door of the current room. Only works once its lock is solved. */
+    @AppFunctionDeclaration(isEnabled = false, isDescribedByKDoc = true)
+    suspend fun openDoor(): ActionResult = ...
+}
+```
+- KDoc is the only description any caller gets: clear, content-neutral, caller-neutral, short and imperative (works for a voice assistant too).
+- **Hilt + KSP-generated service:** the docs' pattern annotates an abstract base and KSP generates the concrete service. Verify in M3 that `@AndroidEntryPoint` field injection works with that generated subclass. If it doesn't, drop `@AndroidEntryPoint` and get dependencies with `EntryPointAccessors.fromApplication(...)` inside the service.
+- Manifest per the docs (service with `BIND_APP_FUNCTION_SERVICE`, `android.app.appfunctions.schema` + `android.app.appfunctions.v2` properties, intent filter; `android.app.appfunctions.app_metadata` → `@xml/app_metadata` using `appfn:instructions`).
+- Follow the official **quality guidelines** from the start: `main` is what Google reviews.
+
+### 5.4 Gotchas that must be handled
+- `isDescribedByKDoc` has no default since 1.0.0-beta01: set it everywhere.
+- Kotlin default params don't apply to agent calls; omitted values arrive as null/0/false/empty.
+- Default implementation runs on the UI thread: every function is `suspend` and switches dispatcher.
+- Map errors to specific `AppFunctionException` subclasses: `AppFunctionElementNotFoundException` (unknown object; message lists what is visible), `AppFunctionInvalidArgumentException`, and a suitable "wrong state / not allowed" subclass for paused games, declined confirmations and calls after game over.
+- Normalise input: trim, lowercase, synonyms from the venue skin.
+- `setAppFunctionEnabled` can throw before indexing finishes: retry with backoff.
+- Gating state persists: reset all gated functions to DISABLED on every new game.
+
+### 5.5 IncomingCallLog, pause, confirmation, labels
+- `traced { }` records timestamp, function, args, result or error, duration, and `AgentLabelProvider.current()`. Feeds trace panels and `RunHistory`; `RunExporter` saves per-run JSON.
+- **Pause** (Watch screen): while paused, calls fail fast with "Game paused, try again shortly."
+- **ConfirmationGate (two-step, never holds a call open):** callers may time out on long calls (an on-device assistant certainly can), so don't suspend for a human.
+  1. First call to `escape()` / `accuse(x)` → show the confirmation card on the phone and fail immediately with "Waiting for the player to approve this. Call it again in a few seconds."
+  2. Player taps **Allow** → the same call (same function and arguments) is approved for 2 minutes; the next call executes. **Keep digging** → the next call fails with "The player declined; keep investigating." and the approval is cleared.
+  3. A call with different arguments replaces the pending card.
+  The Cold case design already shows this ("The agent must ask again after you decide").
+- **Agent label** on `main`: "On-device assistant" (default `AgentLabelProvider`). The demo branch replaces it.
+
+---
+
+## 6. Demo branch: agents via adb (`demo/adb-bridge` only)
+
+Everything in this section lives only on `demo/adb-bridge`.
+
+```
+ laptop                                              phone (debug build of demo branch)
+ ┌──────────────────────────┐   adb (USB / Wi-Fi)   ┌───────────────────────────────┐
+ │ any agent (MCP client or │   cmd app_function    │ Locked In (main code)          │
+ │ shell-only)              │ ───────────────────▶  │ + :demo-hooks (debug only)     │
+ │  lockedin_bridge         │   am broadcast /      │   BridgeReceiver, StatusProvider│
+ │                          │   content query       │   ConnectScreen, label provider│
+ └──────────────────────────┘                       └───────────────────────────────┘
+```
+
+### 6.1 What adb gives us (verify in D1)
+```
+adb shell cmd app_function list-app-functions --package <pkg>
+adb shell "cmd app_function execute-app-function --package <pkg> \
+   --function '<fully.qualified.Class#method>' --parameters '<json>'"
+```
+Capture real outputs (success, each exception type, disabled function, unknown function) into `bridge/tests/fixtures/`. Record: whether list output includes enabled state, debug-build requirements, latency.
+
+### 6.2 `:demo-hooks` module (debugImplementation only)
+- `BridgeReceiver` — `adb shell am broadcast -n <pkg>/<receiver> -a <action> …`: `HELLO --es agent "<label>"`, `SAY --es text "<…>"` (→ `TraceEvent.Note`), `NEW_GAME --es game … --es venue … --es difficulty … --es seed …`, `PAUSE` / `RESUME`. Calls `GameControl`.
+- `StatusProvider` — `adb shell content query --uri content://<pkg>.demo/status` → JSON: active game, seed, room, game over, outcome, score, currently enabled function IDs, last run file.
+- `BridgeAgentLabelProvider` — replaces the default label with the latest `HELLO`.
+- `ConnectScreen` + `HomeExtras` implementation (Connect artboard; Home pill links to it).
+
+### 6.3 `bridge/lockedin_bridge` (Python)
+- `adb.py`: device selection (`-s`, `ANDROID_SERIAL`), USB or Wi-Fi (`adb pair`, `adb connect`), quoting (`shlex.quote` for the remote shell), timeouts (15 s), retries, output parsing with fixture tests.
+- `mcp_server.py` (stdio, any MCP client): on `initialize`, read the client name and send `HELLO` (`--agent-name` overrides). Agent-neutral server instructions: list functions first; only enabled functions work; re-list after unlock/lock; read errors, they contain hints; use `say` to narrate briefly. Tools: `list_app_functions()`, `execute_app_function(function, parameters)` (short or full names), `say(text)`. No game logic.
+- `cli.py` — `lockedin list | call | say | hello | new-game | status | replay | bench`.
+- `replay.py` — re-executes a recorded run through adb on the same seed (no LLM, no network).
+- `bench.py` — `lockedin bench --agent-cmd '<command with {prompt}>' --agent-name … --venue … --difficulty … --seeds 5`: NEW_GAME → run agent → poll status until over/cap → record. Sequential, small batches (subscription limits).
+
+### 6.4 Agents documented and tested
+Claude Desktop (live demo), Claude Code (bench + second agent), any other MCP client (same config), shell-only agents (CLI).
+
+---
+
+## 7. UI (main, except Connect)
+
+Design tokens:
+- Background `#0E1116`, surface `#161B22`, raised `#1C2128`, trace bg `#0A0D11`, border `#30363D` / `#21262D`
+- Text `#E6EDF3`, muted `#8B949E`, body-on-surface `#C9D1D9`
+- Roles: human / game action = amber `#F5A524`; agent = cyan `#4CC2FF`; error = `#FF7B72`; success = `#3FB950`
+- Venue accents: Lab `#F5A524`, Manor `#C792EA`, Spaceship `#3DDC97`
+- Fonts: Space Grotesk, Inter, JetBrains Mono. Touch targets ≥ 44dp.
+
+Screens on `main`:
+1. **Home**: agent status pill (on `main`: "Waiting for an assistant" → "On-device assistant" after the first call; not a link), game, venue, mode, difficulty + seed + shuffle, Start, Tool inspector link, `HomeExtras` slot.
+2. **Watch**: header (room, venue, seed, room n of m, timer, score) · room card · incoming calls panel labelled with the agent label (calls, results, notes, unlock/lock banners) · Pause / Restart / Tools.
+3. **Race**: progress bars (You / Agent), tappable room, action sheet, live agent ticker, same seed for both.
+4. **Tool inspector**: live list (13 escape / 6 case), enabled / just unlocked / disabled.
+5. **Cold case**: suspects, evidence, incoming calls, confirmation card (two-step, 5.5).
+6. **Results** and **History**.
+
+Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" linking to Connect, an "Agent" button on Watch.
+
+---
+
+## 8. Phases
+
+### Main track (branch `main`)
+
+**M0 — project setup**
+- Inspect Tharun's project, list changes, then bring it to section 1 and split it into `:app`, `:core`, `:game` (0.1). Pick AGP / Kotlin / KSP / Hilt versions that work together and record them. Add a temporary `ping(): String` AppFunction.
+- ✅ Builds. Verify `ping` manually (README steps: the adb `list-app-functions` / `execute-app-function` commands typed by hand, or Google's AppFunctions testing agent app). No scripts committed. `scripts/check_main_clean.sh` exists and passes.
+
+**M1 — escape engine + curated room**
+- ✅ JVM tests for the classic lab: happy path, wrong code length, unknown object, wrong item, riddle synonyms, scoring, reset.
+
+**M2 — escape generator + solver**
+- ✅ 1,000 seeds per venue × difficulty generate, pass the solver, no shortcuts, < 200 ms each. Same seed ⇒ identical game; ≥ 95% distinct chains. `print_room.kts` prints walkthroughs.
+
+**M3 — AppFunctions layer**
+- 13 escape tools, DTOs, exception mapping, FunctionGate, reset, app_metadata, IncomingCallLog, pause, ConfirmationGate, extension points from 0.1. Remove `ping`.
+- ✅ `appfunctions-testing` tests cover each function, gating and error mapping. Manual check with the testing agent app. Cleanliness check passes.
+- ➜ **Create `demo/adb-bridge` from `main` here.**
+
+**M4 — touch UI**
+- Home, Watch, Tool inspector, Results, History.
+- ✅ A human finishes an easy room by tapping; calls from the testing agent app appear live in Watch.
+
+**M5 — race mode**
+- ✅ Human and an agent session play the same seed without sharing state (agent side verified on the demo branch after merge).
+
+**M6 — cold cases**
+- CaseGenerator, CaseValidator, CaseEngine, 6 tools, Ashford case, confirmation for `accuse`. Optionally 1.1.0-alpha01 + `@AppFunctionBehaviorHints` on `accuse` and `escape`.
+- ✅ 1,000 seeds per difficulty uniquely solvable; culprit roughly uniform.
+
+**M7 — release hardening for validation**
+- R8/minify on, release signing config (keystore outside the repo), quality-guidelines review of every function and KDoc, `app_metadata` instructions, merged-manifest audit, cleanliness check in CI, README for reviewers.
+- ✅ Signed release bundle builds; cleanliness check passes; tag `validation-v1`.
+
+**Track G — Gemini on the phone (optional, after M7, depends on Google)**
+1. Tharun applies for the **Connected Apps Platform developer preview** (start now; acceptance not guaranteed). A **Google Play Console developer account** is needed for the testing track, and the package name must be one you're happy to keep on Play.
+2. If accepted: create an **Android MCP connected app** in Google Connected Console, upload the `validation-vN` bundle to a Play testing track, add the same testers to both. Until published, only listed testers can use it, and only with the submitted bundle version.
+3. Tune `appfn:instructions` and KDoc for an assistant caller. Do not fork functions for Gemini.
+- ✅ Gemini on the tester phone lists and calls Locked In functions, calls appear on the phone labelled "On-device assistant", Gemini escapes the classic lab at least once.
+
+### Demo track (branch `demo/adb-bridge`)
+
+Each D-phase starts by merging the latest `main`.
+
+**D1 — adb reality check + demo hooks**
+- `:demo-hooks` module (BridgeReceiver, StatusProvider, BridgeAgentLabelProvider), adb fixtures, `scripts/adb_playthrough.sh <seed>` (plays a seed end-to-end with raw adb using the solver's solution).
+- ✅ Fixtures captured; playthrough passes; gating and confirmation correct via adb; status JSON correct throughout.
+
+**D2 — bridge**
+- `adb.py`, `mcp_server.py`, `cli.py`, `replay.py`, fixture tests.
+- ✅ Claude Desktop escapes the classic lab ≥ 4/5 and fresh medium seeds ≥ 3/5; phone shows "Claude Desktop" and narration. Claude Code completes a run via the same bridge. A shell-only run via the CLI works. Replay works with the laptop offline.
+
+**D3 — Connect screen and demo UI**
+- ConnectScreen, `HomeExtras` pill/link, Watch "Agent" button.
+- ✅ Matches the Connect artboard; shows phone / bridge / agent status live.
+
+**D4 — bench + per-agent history**
+- ✅ Bench runs 5 medium seeds with Claude Code unattended; results appear in History.
+
+**D5 — demo prep** (after M6 is merged in)
+- Cold case via adb, `DEMO.md` (talk script + checklist: curated seeds rehearsed, recorded runs saved for replay, subscription usage checked, USB and Wi-Fi adb both tested).
+- ✅ Full talk rehearsed end to end on the demo build.
+
+**Stretch (demo branch unless noted)**
+- Two different agents on the same seed, side by side.
+- Flavour rewriting of descriptions by an agent through the bridge, with a validator that every clue token survives.
+- Room editor / import room JSON (could go to `main` if it has no adb dependency).
+- Runtime-registered functions via the experimental `@AppFunctionSignature` (`main`, if it passes the quality guidelines).
+
+---
+
+## 9. Demo script (6–7 minutes, demo-branch build)
+
+1. 30s — AppFunctions = "MCP tools, but on the phone". Show the Tool inspector.
+2. 30s — Google's **AppFunctions testing agent** app lists and runs a Locked In function on the phone. No laptop, no LLM.
+3. 30s — Terminal: `adb shell cmd app_function list-app-functions`, then one raw `execute-app-function`.
+4. 30s — **Who can call AppFunctions?** slide (9.1). The annotations make the app an MCP server that only speaks Android; the bridge is a small adapter from MCP to adb. Mention the two branches: the build sent to Google contains none of this.
+5. 15s — Connect screen.
+6. 2m — Claude Desktop on the curated classic lab: crowbar → ElementNotFound recovery; 3-digit code → InvalidArgument recovery; door unlock → "+2 tools" → re-list.
+7. 1m — **Audience calls out a seed**, medium. Show bench win rates in History.
+8. 1m — Race: volunteer vs the agent on one seed.
+9. 30s — Cold case, random culprit; `accuse` needs the player to tap Allow on the phone, then the agent asks again.
+10. 30s — Takeaways: KDoc is the prompt; errors are feedback; gating shapes behaviour; keep tools static, vary content; human confirmation for final actions; adb is a developer path, production callers are authorised assistants.
+
+Optional, only if Track G succeeded: 30s — the same seed played by **Gemini on the phone** using the `validation` build. "No code changed. Same annotations."
+
+Backup: `lockedin replay` of a recorded run on the same seed.
+
+### 9.1 Slide: who can call AppFunctions (as of Dec 2026)
+
+| Caller | Can it call Locked In? | Why |
+|---|---|---|
+| Locked In itself | Yes | An app can always call its own functions |
+| Gemini (system assistant) | Only via the Connected Apps preview | Holds the permission, but only uses apps registered and approved through the preview |
+| Perplexity, the Claude app, other Play Store assistants | No | `EXECUTE_APP_FUNCTIONS` is granted only to preinstalled/system apps in the assistant role, even if set as default assistant |
+| Google's AppFunctions testing agent | Yes (developer tool) | Built for verifying integrations on device |
+| Any agent on a laptop via adb | Yes, on a dev device | Developer/testing path; this demo's main route |
+| Future "qualified" assistants | Coming | Newer Android source makes the permission normal-level plus a device allowlist and per-user approval |
+
+Takeaway: build the functions once; who may call them is Android's policy, not your code.
+
+---
+
+## 10. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Demo code leaks into `main` | One-way merges, `:demo-hooks` module only on the demo branch, cleanliness check on every `main` commit and in CI |
+| Merge conflicts main → demo | Extension points (0.1) keep the demo diff additive; merge often |
+| AppFunctions API names differ from this plan | Verify in M0/M3 against reference and samples |
+| `cmd app_function` output/flags differ from docs | D1 fixtures and parser tests |
+| adb execution blocked on some builds | Demo uses a debug build on a dev device; confirm in D1 |
+| Quoting bugs (JSON through `adb shell`) | Single quoting helper + tests |
+| Long-held calls time out (adb or an on-device assistant) | Two-step ConfirmationGate never holds a call open |
+| AGP 9.x + KSP + Hilt compatibility | Check versions together in M0; pin a known-good set and record it in README |
+| Hilt injection into the KSP-generated service | Verify in M3; fallback to `EntryPointAccessors` |
+| Hilt duplicate bindings when the demo branch adds hooks | Optional bindings + multibindings on `main` (0.1) |
+| Subscription limits during rehearsal/bench | Small bench sizes; bench days before; replay fallback |
+| Unfair generated rooms/cases | Solver/validator, shortcut check, hand-play 20 seeds per venue |
+| Connected Apps preview not accepted | Track G optional; demo unaffected |
+| Testing agent app unavailable or changed | Skip talk step 2; raw adb makes the same point |
+
+---
+
+## 11. Decisions log
+- No LLM in the app; external agents only (2026-12-10).
+- Content generated per seed; tools static (2026-12-09).
+- Bridge exposes generic list/execute tools, so discovery and re-discovery are visible.
+- Phone assistants other than Gemini cannot call third-party AppFunctions today; Gemini only via the Connected Apps preview (Track G, optional).
+- Claude Code starts from Tharun's own Android Studio project.
+- **Two branches**: `main` stays clean and shareable for Google validation; all adb/bridge/demo code lives on `demo/adb-bridge`, merged one way from `main` (2026-12-10).
+
+## 12. References (check before coding)
+
+- AppFunctions overview: https://developer.android.com/ai/appfunctions
+- Implementation guide + verification: https://developer.android.com/ai/appfunctions/add-appfunctions
+- Quality guidelines: https://developer.android.com/ai/appfunctions/quality-guidelines
+- Release notes / dependencies: https://developer.android.com/jetpack/androidx/releases/appfunctions
+- `AppFunctionManager`: https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager
+- Samples: https://github.com/android/appfunctions
+- Agent skill (adb debugging commands): https://github.com/android/skills/tree/main/device-ai/appfunctions
+- Connected Apps (Gemini) setup: https://developer.android.com/ai/appfunctions/create-manage-connected-apps
+- Android automation controls for assistants: https://support.google.com/android/answer/18921033
+- Model Context Protocol (spec + Python SDK): https://modelcontextprotocol.io

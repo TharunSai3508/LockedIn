@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Run results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#8B949E}a:hover{color:#E6EDF3}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 20px; display: flex; flex-direction: column; gap: 18px; background: #0E1116; color: #E6EDF3; font-family: Inter, sans-serif; overflow: hidden">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 3px; color: #3FB950; font-weight: 600">ESCAPED</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; line-height: 1.05; font-weight: 700">04:37</h1>
+<p style="margin: 0; font-size: 14px; color: #8B949E">Abandoned lab · agent run · 80 points</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; background: #161B22; border: 1px solid #30363D">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; color: {{s.color}}">{{s.value}}</span>
+<span style="font-size: 12px; color: #8B949E">{{s.label}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: #161B22; border: 1px solid #30363D">
+<span style="font-size: 12px; font-weight: 600; color: #8B949E; letter-spacing: 1px">RACE RESULT</span>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #4CC2FF; font-weight: 600">Agent</span><span style="font-family: 'JetBrains Mono', monospace">04:37 · won</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #F5A524; font-weight: 600">You</span><span style="font-family: 'JetBrains Mono', monospace; color: #8B949E">5 / 7 steps</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: #0A0D11; border: 1px solid #30363D">
+<span style="font-size: 12px; font-weight: 600; color: #8B949E; letter-spacing: 1px">MOMENTS WORTH REPLAYING</span>
+<sc-for list="{{moments}}" as="m" hint-placeholder-count="3">
+<div style="display: flex; gap: 10px; align-items: baseline">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8B949E; width: 40px; flex-shrink: 0">{{m.t}}</span>
+<span style="font-size: 13px; line-height: 1.45">{{m.text}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="flex-grow: 1"></div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<a href="Watch.dc.html" style="height: 52px; border-radius: 12px; background: #F5A524; color: #1A1206; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none">Replay the trace</a>
+<a href="Main.dc.html" style="height: 48px; border-radius: 12px; border: 1px solid #30363D; color: #E6EDF3; font-size: 15px; display: flex; align-items: center; justify-content: center; text-decoration: none">Try another setting</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const stats = [
+      { value: '23', label: 'tool calls', color: '#E6EDF3' },
+      { value: '4', label: 'errors recovered', color: '#FF7B72' },
+      { value: '4', label: 'tools unlocked', color: '#F5A524' },
+      { value: '1', label: 'hint used (−10)', color: '#4CC2FF' }
+    ];
+    const moments = [
+      { t: '00:41', text: 'Tried to pick up a crowbar that does not exist, then listed what it could see.' },
+      { t: '02:09', text: 'Entered 741, was told the keypad wants 4 digits, got 7419 next.' },
+      { t: '02:15', text: 'Found openDoor() after it appeared in the tool list.' }
+    ];
+    return { stats, moments };
+  }
+}
+</script>
+</body>
+</html>

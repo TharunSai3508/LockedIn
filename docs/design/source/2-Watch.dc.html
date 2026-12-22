@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Watch mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#8B949E}a:hover{color:#E6EDF3}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 16px 16px 16px; display: flex; flex-direction: column; gap: 12px; background: #0E1116; color: #E6EDF3; font-family: Inter, sans-serif; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; height: 44px">
+<a href="Main.dc.html" aria-label="Back to home" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #161B22">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700">{{roomName}}</span>
+<span style="font-size: 12px; color: #8B949E">{{setting}} · #4F2A · room 1 of 2</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; font-family: 'JetBrains Mono', monospace">
+<span style="font-size: 15px; font-weight: 600">02:14</span>
+<span style="font-size: 11px; color: {{accent}}">90 pts</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; background: #161B22; border: 1px solid #30363D">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{objects}}" as="o" hint-placeholder-count="6">
+<div style="{{o.style}}">
+<span style="font-size: 13px; font-weight: 500">{{o.name}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: {{o.stateColor}}">{{o.state}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<span style="font-size: 11px; color: #8B949E; margin-right: 2px">Inventory</span>
+<sc-for list="{{inventory}}" as="i" hint-placeholder-count="3">
+<span style="font-size: 12px; padding: 4px 8px; border-radius: 6px; background: #0E1116; border: 1px solid #30363D; color: {{i.color}}">{{i.name}}</span>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; flex-grow: 1; min-height: 0; border-radius: 14px; background: #0A0D11; border: 1px solid #30363D; overflow: hidden">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #21262D">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4CC2FF; font-weight: 600">INCOMING · Claude Desktop</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B949E">14 calls · 2 errors</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.45">
+<sc-for list="{{trace}}" as="t" hint-placeholder-count="8">
+<sc-if value="{{t.isCall}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 6px 6px; border-radius: 8px; background: {{t.bg}}">
+<span style="color: #E6EDF3">{{t.call}}</span>
+<span style="color: {{t.resColor}}">{{t.result}}</span>
+</div>
+</sc-if>
+<sc-if value="{{t.isThought}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 6px 6px; color: #8B949E; font-family: Inter, sans-serif; font-style: italic">{{t.text}}</div>
+</sc-if>
+<sc-if value="{{t.isUnlock}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 8px; border-radius: 8px; border: 1px dashed {{accent}}; color: {{accent}}">
+<span style="font-weight: 600">+2 tools unlocked</span>
+<span style="color: #E6EDF3">openDoor(), moveTo(room)</span>
+</div>
+</sc-if>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; gap: 8px">
+<button style="flex-grow: 1; height: 48px; border-radius: 12px; border: 1px solid #30363D; background: #161B22; color: #E6EDF3; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg>Pause</button>
+<button style="flex-grow: 1; height: 48px; border-radius: 12px; border: 1px solid #30363D; background: #161B22; color: #E6EDF3; font-size: 14px; cursor: pointer">Restart</button>
+<a href="Connect.dc.html" style="flex-grow: 1; height: 48px; border-radius: 12px; border: 1px solid #30363D; background: #161B22; color: #E6EDF3; font-size: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none">Agent</a>
+<a href="Tools.dc.html" style="flex-grow: 1; height: 48px; border-radius: 12px; background: #4CC2FF; color: #04131D; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Tools</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["lab","manor","ship"],"default":"lab"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = {
+      lab: { setting: 'Abandoned lab', room: 'The study', accent: '#F5A524', objs: ['Painting', 'Desk drawer', 'Bookshelf', 'Wall', 'Keypad door', 'Vault hatch'] },
+      manor: { setting: 'Haunted manor', room: 'The library', accent: '#C792EA', objs: ['Portrait', 'Writing desk', 'Bookshelf', 'Fireplace', 'Iron door', 'Crypt stairs'] },
+      ship: { setting: 'Spaceship', room: 'Crew quarters', accent: '#3DDC97', objs: ['Locker', 'Bunk drawer', 'Data shelf', 'Bulkhead', 'Airlock pad', 'Escape pod'] }
+    };
+    const th = T[this.props.theme ?? 'lab'] || T.lab;
+    const a = th.accent;
+    const st = [
+      ['inspected', '#8B949E'], ['opened', '#3FB950'], ['looking…', '#4CC2FF'],
+      ['clue found', a], ['unlocked', '#3FB950'], ['locked', '#FF7B72']
+    ];
+    const objects = th.objs.map((n, i) => ({
+      name: n, state: st[i][0], stateColor: st[i][1],
+      style: 'display: flex; flex-direction: column; justify-content: space-between; gap: 6px; height: 64px; box-sizing: border-box; padding: 8px; border-radius: 10px; background: #0E1116; border: 1.5px solid ' + (i === 2 ? '#4CC2FF' : '#21262D') + ';'
+    }));
+    const inventory = [
+      { name: 'Small key', color: '#8B949E' }, { name: 'UV torch', color: '#E6EDF3' }, { name: 'Note', color: '#E6EDF3' }
+    ];
+    const ok = '#3FB950', err = '#FF7B72';
+    const call = (c, r, bad) => ({ isCall: true, call: c, result: r, resColor: bad ? err : ok, bg: bad ? 'rgba(255,123,114,0.08)' : 'transparent' });
+    const trace = [
+      call('pickUp("crowbar")', '✗ ElementNotFound: no crowbar here. You see: desk, painting, bookshelf.', true),
+      call('useItem("small key", "desk drawer")', '✓ Drawer opens: a UV torch and a note.', false),
+      { isThought: true, text: 'The note says "rainbow order". Shelf books: red 7, orange 4, green 1, blue 9.' },
+      call('enterCode("741")', '✗ InvalidArgument: the keypad wants 4 digits.', true),
+      call('enterCode("7419")', '✓ Click. The door unlocks.', false),
+      { isUnlock: true },
+      { isCall: true, call: 'openDoor()', result: '… running', resColor: '#4CC2FF', bg: 'transparent' }
+    ];
+    return { setting: th.setting, roomName: th.room, accent: a, objects, inventory, trace };
+  }
+}
+</script>
+</body>
+</html>

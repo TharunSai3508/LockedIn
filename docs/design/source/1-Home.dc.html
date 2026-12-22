@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Locked In home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F5A524}a:hover{color:#FFC861}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 24px 24px; display: flex; flex-direction: column; gap: 14px; background: #0E1116; color: #E6EDF3; font-family: Inter, sans-serif">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 3px; color: #F5A524; font-weight: 600">LOCKED IN</span>
+<a href="Connect.dc.html" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #3FB950; border: 1px solid #30363D; border-radius: 999px; padding: 12px 12px; text-decoration: none">● Claude Desktop via adb</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; line-height: 1.15; font-weight: 700">Can the agent escape?</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #8B949E">Every action in this game is an AppFunction. Any AI agent on your laptop plays it through adb, and you watch every call land.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 600; color: #8B949E; letter-spacing: 1px">GAME</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{games}}" as="g" hint-placeholder-count="2">
+<button onClick="{{g.pick}}" style="{{g.style}}">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: #E6EDF3">{{g.name}}</span>
+<span style="font-size: 12px; line-height: 1.4; color: #8B949E">{{g.desc}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #4CC2FF">{{g.tools}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 600; color: #8B949E; letter-spacing: 1px">SETTING</span>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="3">
+<button onClick="{{t.pick}}" style="{{t.style}}">
+<span style="width: 10px; height: 10px; border-radius: 50%; background: {{t.color}}"></span>
+<span>{{t.name}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 600; color: #8B949E; letter-spacing: 1px">MODE</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
+<button onClick="{{m.pick}}" style="{{m.style}}">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: #E6EDF3">{{m.name}}</span>
+<span style="font-size: 12px; line-height: 1.4; color: #8B949E">{{m.desc}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 12px; font-weight: 600; color: #8B949E; letter-spacing: 1px">DIFFICULTY</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8B949E">room #{{seed}} · new each run</span>
+</div>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{diffs}}" as="d" hint-placeholder-count="3">
+<button onClick="{{d.pick}}" style="{{d.style}}">{{d.name}}</button>
+</sc-for>
+<button onClick="{{shuffle}}" aria-label="Generate a new room" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1.5px solid #30363D; background: #161B22; color: #E6EDF3; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
+</button>
+</div>
+</div>
+
+<div style="flex-grow: 1"></div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; align-items: stretch">
+<a href="{{startHref}}" style="display: flex; justify-content: center; align-items: center; gap: 8px; height: 52px; border-radius: 12px; background: #F5A524; color: #1A1206; font-weight: 600; font-size: 16px; text-decoration: none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>
+<span>{{startLabel}}</span>
+</a>
+<a href="Tools.dc.html" style="text-align: center; font-size: 13px; color: #8B949E; text-decoration: none; padding: 6px">See the AppFunctions this game exposes →</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { game: 'escape', theme: 'lab', mode: 'watch', difficulty: 'medium', seed: '4F2A' }; }
+  card(on) {
+    return 'display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 14px; min-height: 44px; border-radius: 12px; cursor: pointer; background: ' + (on ? '#1C2128' : '#161B22') + '; border: 1.5px solid ' + (on ? '#F5A524' : '#30363D') + ';';
+  }
+  chip(on) {
+    return 'display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 999px; cursor: pointer; font-size: 13px; color: ' + (on ? '#E6EDF3' : '#8B949E') + '; background: ' + (on ? '#1C2128' : '#161B22') + '; border: 1.5px solid ' + (on ? '#F5A524' : '#30363D') + ';';
+  }
+  renderVals() {
+    const s = this.state;
+    const games = [
+      { id: 'escape', name: 'Escape room', desc: 'Find clues, crack the code, get out.', tools: '13 tools' },
+      { id: 'case', name: 'Cold case', desc: 'Interview suspects, then accuse one.', tools: '6 tools' }
+    ].map(g => ({ ...g, style: this.card(s.game === g.id), pick: () => this.setState({ game: g.id }) }));
+    const themes = [
+      { id: 'lab', name: 'Lab', color: '#F5A524' },
+      { id: 'manor', name: 'Manor', color: '#C792EA' },
+      { id: 'ship', name: 'Spaceship', color: '#3DDC97' }
+    ].map(t => ({ ...t, style: this.chip(s.theme === t.id), pick: () => this.setState({ theme: t.id }) }));
+    const modes = [
+      { id: 'watch', name: 'Watch', desc: 'The agent plays. You read its tool calls.' },
+      { id: 'race', name: 'Race', desc: 'You and the agent, same room, first out wins.' }
+    ].map(m => ({ ...m, style: this.card(s.mode === m.id), pick: () => this.setState({ mode: m.id }) }));
+    const startHref = s.game === 'case' ? 'ColdCase.dc.html' : (s.mode === 'race' ? 'Race.dc.html' : 'Watch.dc.html');
+    const startLabel = s.mode === 'race' ? 'Start the race' : 'Start · agent takes over';
+    const diffs = [
+      { id: 'easy', name: 'Easy' }, { id: 'medium', name: 'Medium' }, { id: 'hard', name: 'Hard' }
+    ].map(d => ({ ...d, style: this.chip(s.difficulty === d.id), pick: () => this.setState({ difficulty: d.id }) }));
+    const shuffle = () => this.setState({ seed: Math.floor(Math.random() * 65536).toString(16).toUpperCase().padStart(4, '0') });
+    return { games, themes, modes, startHref, startLabel, diffs, shuffle, seed: s.seed };
+  }
+}
+</script>
+</body>
+</html>

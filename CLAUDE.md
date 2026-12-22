@@ -1,0 +1,32 @@
+# Locked In — project memory for Claude Code
+
+Android game where every action is an AppFunction. No LLM in the app: external agents play it. Full spec: `plan.md` (read it before any phase). Approved screens: `docs/design/` (read `docs/design/README.md`).
+
+## Branches (most important rule)
+- `main` = clean build for Google validation. Phases M0–M7, then Track G.
+- `demo/adb-bridge` = laptop agents over adb (bridge, CLI, bench, replay, debug hooks, Connect screen). Phases D1–D5. Created from `main` after M3.
+- Merge **only** `main` → `demo/adb-bridge`. Never bring demo code to `main`.
+- Shared fixes go on `main` first, then merge into the demo branch.
+- On `main`, run `scripts/check_main_clean.sh` before every commit. It must pass.
+- Always say which branch you're on at the start and end of a phase.
+
+## How we work
+- One phase at a time. Before coding a phase: restate its goal, list the files you'll touch, flag anything in `plan.md` that looks wrong. Wait for "go".
+- At the end of a phase: run tests, show how to verify, summarise, stop.
+- Discuss before large changes. Ask before renaming the package or changing build tooling.
+- Verify every AppFunctions API and `cmd app_function` command against official docs/samples (plan §12) before relying on it. If reality differs from `plan.md`, stop and tell me.
+- Don't add features outside the current phase. Don't add an LLM, Firebase or API keys.
+
+## Code rules
+- Kotlin, Compose, Hilt, Coroutines/Flow. Modules: `:game` (pure Kotlin, no Android), `:core` (interfaces), `:app`; `:demo-hooks` only on the demo branch.
+- All randomness via the seeded RNG. Same seed ⇒ identical game.
+- AppFunctions: `isDescribedByKDoc = true` everywhere; `suspend` + switch dispatcher; specific `AppFunctionException` subclasses; KDoc content-neutral and caller-neutral; reset gated functions on every new game.
+- Confirmation for `escape`/`accuse` is two-step (plan §5.5); never hold a call open.
+- Match the design tokens in plan §7.
+
+## Commands (fill in during M0)
+- Build: `./gradlew :app:assembleDebug`
+- JVM tests: `./gradlew :game:test`
+- All tests: `./gradlew test connectedAndroidTest`
+- Clean check (main): `scripts/check_main_clean.sh`
+- Manual AppFunction check: see README (`adb shell cmd app_function list-app-functions --package <pkg>`)

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cold case</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#8B949E}a:hover{color:#E6EDF3}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #0E1116; color: #E6EDF3; font-family: Inter, sans-serif; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; height: 44px">
+<a href="Main.dc.html" aria-label="Back to home" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #161B22">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700">The Ashford case</span>
+<span style="font-size: 12px; color: #8B949E">Haunted manor · case #B71C · culprit varies</span>
+</div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C792EA">clues 5/7</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{suspects}}" as="s" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 12px; background: #161B22; border: 1px solid {{s.border}}">
+<span style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #0E1116; border: 1px solid #30363D; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px">{{s.initials}}</span>
+<span style="font-size: 13px; font-weight: 500; text-align: center">{{s.name}}</span>
+<span style="font-size: 11px; color: #8B949E">{{s.role}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center">
+<span style="font-size: 11px; color: #8B949E">Evidence</span>
+<sc-for list="{{evidence}}" as="e" hint-placeholder-count="3">
+<span style="font-size: 12px; padding: 4px 8px; border-radius: 6px; background: #161B22; border: 1px solid #30363D">{{e}}</span>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; flex-grow: 1; min-height: 0; border-radius: 14px; background: #0A0D11; border: 1px solid #30363D; overflow: hidden">
+<div style="padding: 10px 12px; border-bottom: 1px solid #21262D; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4CC2FF; font-weight: 600">INCOMING CALLS · via adb</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.45">
+<sc-for list="{{trace}}" as="t" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 6px">
+<span style="color: {{t.callColor}}; font-family: {{t.font}}; font-style: {{t.fstyle}}">{{t.call}}</span>
+<span style="color: #C9D1D9">{{t.result}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: #161B22; border: 1.5px solid #C792EA">
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C792EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700">The agent wants to accuse</span>
+</div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">accuse("Harold Vance")</span>
+<span style="font-size: 12px; line-height: 1.45; color: #8B949E">One-time and final. The agent must ask again after you decide.</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button style="height: 44px; border-radius: 10px; border: 1px solid #30363D; background: #0E1116; color: #E6EDF3; font-size: 14px; cursor: pointer">Keep digging</button>
+<a href="Escaped.dc.html" style="height: 44px; border-radius: 10px; background: #C792EA; color: #1E0F2B; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Allow</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const suspects = [
+      { initials: 'HV', name: 'Harold Vance', role: 'Butler', border: '#C792EA' },
+      { initials: 'CA', name: 'Clara Ashford', role: 'Niece', border: '#30363D' },
+      { initials: 'IS', name: 'Dr. Imran Shah', role: 'Doctor', border: '#30363D' }
+    ];
+    const evidence = ['Stopped clock, 9:40', 'Muddy boots, size 9', 'Torn letter'];
+    const c = (call, result) => ({ call, result, callColor: '#E6EDF3', font: "'JetBrains Mono', monospace", fstyle: 'normal' });
+    const trace = [
+      c('askAbout("clara", "alibi")', 'In the garden. Harold saw me from a window.'),
+      c('examineEvidence("boots")', 'Garden mud, still damp. They are Harold\'s size.'),
+      c('askAbout("harold", "clara")', 'I was polishing silver in the cellar. I saw no one.'),
+      { call: 'thinking', result: 'Harold says he saw no one, but Clara says he watched from a window. The cellar has no windows.', callColor: '#8B949E', font: 'Inter, sans-serif', fstyle: 'italic' }
+    ];
+    return { suspects, evidence, trace };
+  }
+}
+</script>
+</body>
+</html>

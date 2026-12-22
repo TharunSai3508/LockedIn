@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connect an agent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#8B949E}a:hover{color:#E6EDF3}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #0E1116; color: #E6EDF3; font-family: Inter, sans-serif; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; height: 44px">
+<a href="Main.dc.html" aria-label="Back to home" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #161B22">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700">Connect an agent</span>
+<span style="font-size: 12px; color: #8B949E">Any agent on your laptop, through adb</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 14px; background: #161B22; border: 1px solid #30363D">
+<sc-for list="{{status}}" as="s" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 40px">
+<span style="width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(63,185,80,0.14); color: #3FB950; font-size: 12px; font-weight: 600" aria-hidden="true">✓</span>
+<div style="display: flex; flex-direction: column; flex-grow: 1">
+<span style="font-size: 14px; font-weight: 500">{{s.title}}</span>
+<span style="font-size: 12px; color: #8B949E">{{s.detail}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 600; color: #8B949E; letter-spacing: 1px">1 · RUN THE BRIDGE ON YOUR LAPTOP</span>
+<pre style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #0A0D11; border: 1px solid #30363D; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; color: #C9D1D9; white-space: pre">adb devices        # phone listed
+python -m lockedin_bridge</pre>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 600; color: #8B949E; letter-spacing: 1px">2 · ADD IT TO ANY MCP CLIENT</span>
+<pre style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #0A0D11; border: 1px solid #30363D; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; color: #C9D1D9; white-space: pre">"lockedin": {
+  "command": "python",
+  "args": ["-m", "lockedin_bridge"]
+}</pre>
+<span style="font-size: 12px; color: #8B949E">Claude Desktop, Claude Code, or any client that speaks MCP.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 600; color: #8B949E; letter-spacing: 1px">3 · SHELL-ONLY AGENT? USE THE CLI</span>
+<pre style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #0A0D11; border: 1px solid #30363D; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; color: #C9D1D9; white-space: pre">lockedin list
+lockedin call inspect '{"target":"desk"}'</pre>
+</div>
+
+<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center">
+<span style="font-size: 11px; color: #8B949E">Agent sees</span>
+<sc-for list="{{bridgeTools}}" as="b" hint-placeholder-count="3">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 4px 8px; border-radius: 6px; background: #161B22; border: 1px solid #30363D; color: #4CC2FF">{{b}}</span>
+</sc-for>
+</div>
+
+<div style="flex-grow: 1"></div>
+<a href="Watch.dc.html" style="height: 52px; border-radius: 12px; background: #F5A524; color: #1A1206; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none">Back to the game</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const status = [
+      { title: 'Phone', detail: 'USB debugging on · debug build' },
+      { title: 'Bridge', detail: 'lockedin_bridge · last ping 2s ago' },
+      { title: 'Agent', detail: 'Claude Desktop said hello' }
+    ];
+    const bridgeTools = ['list_app_functions', 'execute_app_function', 'say'];
+    return { status, bridgeTools };
+  }
+}
+</script>
+</body>
+</html>
