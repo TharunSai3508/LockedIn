@@ -46,8 +46,8 @@ Keeping the demo diff additive keeps merges from `main` painless.
 **Module layout (avoids a circular dependency):**
 - `:game` — pure Kotlin/JVM module: engines, generators, solvers (JVM unit tests).
 - `:core` — Android library: the extension-point interfaces above, `TraceEvent`, `IncomingCallLog` API, `GameControl`, `RunExporter`. Depends on `:game`.
-- `:app` — UI, AppFunction services, Hilt wiring. Depends on `:core` and `:game`.
-- `:demo-hooks` — **demo branch only**, depends on `:core` (never on `:app`); `:app` pulls it in with `debugImplementation`. On `main`, `settings.gradle.kts` has no `:demo-hooks`.
+- `:app` — UI, the single AppFunction service, Hilt wiring. Depends on `:core` and `:game`.
+- `:demo-hooks` — **demo branch only**, depends on `:core` (never on `:app`); `:app` pulls it in with `debugImplementation`. On `main`, `settings.gradle.kts` has no `:demo-hooks`. It must **never** declare an AppFunction service (one service per app, see 5.3).
 
 **Override without editing main:** `main` must not hard-bind defaults that the demo branch would have to replace (that causes a Hilt duplicate-binding error). Use `@BindsOptionalOf` for demo-supplied pieces (e.g. an optional `AgentLabelSource`; the default provider falls back to "On-device assistant" when it is absent) and `@IntoSet` multibindings for contributions (`HomeExtra`, nav destinations). The demo module then only *adds* bindings.
 
@@ -57,7 +57,8 @@ Keeping the demo diff additive keeps merges from `main` painless.
 `scripts/check_main_clean.sh` (lives on `main`; CI runs it **only for `main`** and `validation-*` tags, because it is expected to fail on the demo branch):
 - no `bridge/` dir, no `:demo-hooks` module, no `demo-hooks` in any Gradle file;
 - no `BridgeReceiver`, `StatusProvider`, `lockedin_bridge`, `am broadcast`, `content query` strings in module sources (`:app`, `:core`, `:game`, Gradle files). `README.md` may document the hand-typed `cmd app_function` verification commands;
-- merged release manifest has no exported components except the AppFunction services and the launcher activity;
+- merged release manifest has no exported components except the AppFunction service, the launcher activity and `androidx.profileinstaller.ProfileInstallReceiver` (added by Compose, protected by the system-only `DUMP` permission; allowed by exact name);
+- at most one AppFunction service in the merged release manifest;
 - no test/debug AppFunctions (e.g. `ping`) in the release schema.
 
 ---
@@ -69,17 +70,22 @@ Keeping the demo diff additive keeps merges from `main` painless.
 - App: Kotlin, Jetpack Compose, Hilt, Coroutines + Flow. Bridge (demo branch): Python 3.11+ with the official MCP Python SDK.
 - `game/` is pure Kotlin (no Android imports). All randomness through one seeded RNG. Same seed + difficulty + venue ⇒ byte-identical game.
 - The app is agent-agnostic. Agent names are display labels only.
-- **Start from Tharun's existing Android Studio project.** Inspect it first (package name, modules, AGP, Kotlin, Gradle, compileSdk/minSdk, Compose) and report required changes. Ask before renaming the package or changing build tooling.
+- The Android project is **created from scratch in M0** (there was no existing project). Package name / applicationId: `com.tharunsaiputta.lockedin`. Ask before renaming the package or changing build tooling.
 
 | Item | Value |
 |---|---|
 | compileSdk | **37** or higher (required by AppFunctions) |
 | targetSdk / minSdk | 37 / 36 |
-| Android Gradle Plugin | **9.1.0** or higher |
-| Kotlin | latest stable 2.x, with **KSP** |
-| AppFunctions | `androidx.appfunctions:appfunctions:1.0.0` + `ksp("androidx.appfunctions:appfunctions-compiler:1.0.0")`; `appfunctions-testing:1.0.0` for tests. `1.1.0-alpha01` only if adopting `@AppFunctionBehaviorHints` (M6). |
-| Java target | 11+ |
-| Device | Android 16+ phone (preferred) or emulator |
+| Android Gradle Plugin | **9.3.1** (AppFunctions needs 9.1.0+; Android Studio 2026.1.2 opens up to 9.3) |
+| Gradle | **9.7.0** |
+| Kotlin | **2.4.21** with **KSP 2.3.16** (AGP's built-in Kotlin, no `kotlin-android` plugin). Don't move to Kotlin 2.5 until Hilt ships a matching metadata reader |
+| Hilt | **2.61** |
+| Compose BOM | **2026.09.00** (2026.11+ needs SDK Platform 37.1) |
+| AppFunctions | `androidx.appfunctions:appfunctions:1.0.0` + `ksp("androidx.appfunctions:appfunctions-compiler:1.0.0")`; `appfunctions-testing:1.0.0` for tests. 1.1.0 alphas only if adopted in M6 (`@AppFunctionBehaviorHints`, input-required exception). |
+| Java target | 17 |
+| Gradle JDK | **21**, JetBrains Runtime, the one Android Studio bundles (vendor and version pinned in `gradle/gradle-daemon-jvm.properties`) |
+| Device (`main`) | Android 16+ phone (preferred) or emulator; API 36.0 is enough |
+| Device (demo branch) | **API 36.1+** (Android 16 QPR2) phone or emulator: API 36.0 has no `cmd app_function` shell command. Check with `adb shell getprop ro.build.version.sdk_full` |
 | Laptop (demo branch) | platform-tools (`adb`), Python 3.11+, an MCP client (Claude Desktop / Claude Code) |
 
 No Firebase, no API keys, no model SDK anywhere.
@@ -94,7 +100,7 @@ game/              (:game, pure Kotlin) rng/ escape/{model,venue,modules,gen,sol
 core/              (:core) AgentLabelProvider, GameControl, RunExporter, TraceEvent, IncomingCallLog API, HomeExtra
 app/               (:app)
   session/         GameSessionRepository, FunctionGate, IncomingCallLog impl, ConfirmationGate, RunHistory (Jetpack Room DB)
-  appfunctions/    EscapeAppFunctionService, CaseAppFunctionService, dto/
+  appfunctions/    GameAppFunctionService (the only AppFunction service, both games), dto/
   ui/              home/ watch/ race/ tools/ coldcase/ results/ history/ theme/
   assets/          venues/escape/*.json  venues/case/*.json  curated/*.json
 docs/design/       screenshots + artboard sources of the approved screens
@@ -160,7 +166,15 @@ DEMO.md
 - Curated seed `classic_lab` (painting → key → drawer → UV torch → rainbow → 7419 → vault riddle) stays fixed for rehearsals.
 
 ### 3.5 Scoring
-Start 100. Hint −10 per level. Wrong code −5. Wrong riddle −5. Wrong `operate` combination −2.
+Start 100.
+
+| Event | Effect |
+|---|---|
+| Hint | −10 per level |
+| Code of the right length but wrong | −5 |
+| Code of the wrong length | `AppFunctionInvalidArgumentException`, no penalty |
+| Wrong riddle answer | −5, unlimited attempts; a stronger hint is given after 3 wrong answers |
+| Wrong `operate` combination | −2 |
 
 ---
 
@@ -176,7 +190,13 @@ Start 100. Hint −10 per level. Wrong code −5. Wrong riddle −5. Wrong `oper
 
 ## 5. AppFunctions (main)
 
+**One service, two function sets.** A single `GameAppFunctionService` declares the functions of both games. Before API 37 Android allows only one AppFunction service per app, and minSdk is 36, so no branch or module may ever add a second one. The active game decides which set is enabled: starting an escape room disables the cold case set and the reverse. `askForHint` is declared once and shared; it goes to the active game.
+
+**The engine is authoritative.** Every move is validated by the engine even if its function is enabled, because `adb shell cmd app_function set-enabled` can enable any function from outside. Gating is only a discovery hint for callers, never a rule check. A call that belongs to the inactive game is rejected the same way.
+
 ### 5.1 Escape room tools (13, same for every room)
+
+"Initially" means at the start of an escape game. In Easy games (one room) `openDoor` and `moveTo` stay disabled all game.
 
 | Function | Initially | Notes |
 |---|---|---|
@@ -187,17 +207,17 @@ Start 100. Hint −10 per level. Wrong code −5. Wrong riddle −5. Wrong `oper
 | `useItem(item: String, target: String): ActionResult` | enabled | |
 | `combineItems(first: String, second: String): ActionResult` | enabled | |
 | `operate(target: String, value: String): ActionResult` | enabled | levers, dials, switches |
-| `enterCode(code: String): ActionResult` | enabled | wrong length → InvalidArgument |
+| `enterCode(code: String): ActionResult` | enabled | wrong length → InvalidArgument, no penalty; right length but wrong → −5 |
 | `askForHint(): Hint` | enabled | costs points |
 | `openDoor(): ActionResult` | **disabled** | enabled when the current room's lock is solved; re-gated per room |
 | `moveTo(room: String): RoomView` | **disabled** | enabled after the first door opens |
-| `answerRiddle(answer: String): ActionResult` | **disabled** | enabled in the finale room |
+| `answerRiddle(answer: String): ActionResult` | **disabled** | enabled in the finale room; unlimited attempts |
 | `escape(): GameSummary` | **disabled** | enabled when the riddle is solved; one-time, held for confirmation |
 
 `ActionResult` = `{ message, stateChanged, newlyUnlockedTools, newlyLockedTools, score }`.
 
 ### 5.2 Cold case tools (6)
-`getCaseFile()` (includes available topics), `listSuspects()`, `askAbout(suspect, topic)`, `examineEvidence(id)`, `askForHint()`, `accuse(suspect)` (one-time, held for confirmation).
+`getCaseFile()` (includes available topics), `listSuspects()`, `askAbout(suspect, topic)`, `examineEvidence(id)`, `askForHint()` (the shared function), `accuse(suspect)` (one-time, held for confirmation). Enabled only while a cold case is active.
 
 ### 5.3 Declaration pattern (from the official docs, adapt names)
 
@@ -205,10 +225,10 @@ Start 100. Hint −10 per level. Wrong code −5. Wrong riddle −5. Wrong `oper
 @RequiresApi(36)
 @AndroidEntryPoint
 @AppFunctionServiceEntryPoint(
-    serviceName = "EscapeAppFunctionService",
-    appFunctionXmlFileName = "escape_app_function_service",
+    serviceName = "GameAppFunctionService",
+    appFunctionXmlFileName = "game_app_function_service",
 )
-abstract class BaseEscapeAppFunctionService : AppFunctionService() {
+abstract class BaseGameAppFunctionService : AppFunctionService() {
     @Inject internal lateinit var sessions: GameSessionRepository
     @Inject internal lateinit var calls: IncomingCallLog
 
@@ -241,7 +261,8 @@ abstract class BaseEscapeAppFunctionService : AppFunctionService() {
 - Map errors to specific `AppFunctionException` subclasses: `AppFunctionElementNotFoundException` (unknown object; message lists what is visible), `AppFunctionInvalidArgumentException`, and a suitable "wrong state / not allowed" subclass for paused games, declined confirmations and calls after game over.
 - Normalise input: trim, lowercase, synonyms from the venue skin.
 - `setAppFunctionEnabled` can throw before indexing finishes: retry with backoff.
-- Gating state persists: reset all gated functions to DISABLED on every new game.
+- Gating state persists: on every new game, reset all gated functions to DISABLED and switch to the active game's function set.
+- Gating can be bypassed (`cmd app_function set-enabled`): the engine validates every move itself.
 
 ### 5.5 IncomingCallLog, pause, confirmation, labels
 - `traced { }` records timestamp, function, args, result or error, duration, and `AgentLabelProvider.current()`. Feeds trace panels and `RunHistory`; `RunExporter` saves per-run JSON.
@@ -251,6 +272,7 @@ abstract class BaseEscapeAppFunctionService : AppFunctionService() {
   2. Player taps **Allow** → the same call (same function and arguments) is approved for 2 minutes; the next call executes. **Keep digging** → the next call fails with "The player declined; keep investigating." and the approval is cleared.
   3. A call with different arguments replaces the pending card.
   The Cold case design already shows this ("The agent must ask again after you decide").
+  Revisit in M6: 1.1.0-alpha02 adds `AppFunctionInputRequiredException` (elicitation), which may fit better than a plain failure.
 - **Agent label** on `main`: "On-device assistant" (default `AgentLabelProvider`). The demo branch replaces it.
 
 ---
@@ -270,6 +292,7 @@ Everything in this section lives only on `demo/adb-bridge`.
 ```
 
 ### 6.1 What adb gives us (verify in D1)
+Needs API 36.1+. On API 36.0 every `cmd app_function` call answers "No shell command implementation." (seen on a vivo V2403 and an Infinix X6871, 2026-12-22). `execute-app-function` arrived in Android 16 QPR1 and `list-app-functions` in QPR2.
 ```
 adb shell cmd app_function list-app-functions --package <pkg>
 adb shell "cmd app_function execute-app-function --package <pkg> \
@@ -278,6 +301,7 @@ adb shell "cmd app_function execute-app-function --package <pkg> \
 Capture real outputs (success, each exception type, disabled function, unknown function) into `bridge/tests/fixtures/`. Record: whether list output includes enabled state, debug-build requirements, latency.
 
 ### 6.2 `:demo-hooks` module (debugImplementation only)
+Never declares an AppFunction service: the app's single service is `GameAppFunctionService` in `:app`.
 - `BridgeReceiver` — `adb shell am broadcast -n <pkg>/<receiver> -a <action> …`: `HELLO --es agent "<label>"`, `SAY --es text "<…>"` (→ `TraceEvent.Note`), `NEW_GAME --es game … --es venue … --es difficulty … --es seed …`, `PAUSE` / `RESUME`. Calls `GameControl`.
 - `StatusProvider` — `adb shell content query --uri content://<pkg>.demo/status` → JSON: active game, seed, room, game over, outcome, score, currently enabled function IDs, last run file.
 - `BridgeAgentLabelProvider` — replaces the default label with the latest `HELLO`.
@@ -304,6 +328,8 @@ Design tokens:
 - Venue accents: Lab `#F5A524`, Manor `#C792EA`, Spaceship `#3DDC97`
 - Fonts: Space Grotesk, Inter, JetBrains Mono. Touch targets ≥ 44dp.
 
+Wording on `main` is neutral and never mentions adb or a laptop, even where the artboards do: Watch panel "Incoming calls · <agent label>", Race ticker "Agent · live", Cold case panel "Incoming calls".
+
 Screens on `main`:
 1. **Home**: agent status pill (on `main`: "Waiting for an assistant" → "On-device assistant" after the first call; not a link), game, venue, mode, difficulty + seed + shuffle, Start, Tool inspector link, `HomeExtras` slot.
 2. **Watch**: header (room, venue, seed, room n of m, timer, score) · room card · incoming calls panel labelled with the agent label (calls, results, notes, unlock/lock banners) · Pause / Restart / Tools.
@@ -321,8 +347,8 @@ Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" lin
 ### Main track (branch `main`)
 
 **M0 — project setup**
-- Inspect Tharun's project, list changes, then bring it to section 1 and split it into `:app`, `:core`, `:game` (0.1). Pick AGP / Kotlin / KSP / Hilt versions that work together and record them. Add a temporary `ping(): String` AppFunction.
-- ✅ Builds. Verify `ping` manually (README steps: the adb `list-app-functions` / `execute-app-function` commands typed by hand, or Google's AppFunctions testing agent app). No scripts committed. `scripts/check_main_clean.sh` exists and passes.
+- Create the project from scratch to match section 1, split into `:app`, `:core`, `:game` (0.1). Record the AGP / Kotlin / KSP / Hilt versions that work together. Add a temporary `ping(): String` AppFunction in `app/src/debug` only.
+- ✅ Builds. Verify `ping` manually (README steps: the adb `list-app-functions` / `execute-app-function` commands typed by hand on API 36.1+, Google's AppFunctions testing agent app, or the app calling its own function through `AppFunctionManager`). No scripts committed. `scripts/check_main_clean.sh` exists and passes.
 
 **M1 — escape engine + curated room**
 - ✅ JVM tests for the classic lab: happy path, wrong code length, unknown object, wrong item, riddle synonyms, scoring, reset.
@@ -331,8 +357,9 @@ Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" lin
 - ✅ 1,000 seeds per venue × difficulty generate, pass the solver, no shortcuts, < 200 ms each. Same seed ⇒ identical game; ≥ 95% distinct chains. `print_room.kts` prints walkthroughs.
 
 **M3 — AppFunctions layer**
-- 13 escape tools, DTOs, exception mapping, FunctionGate, reset, app_metadata, IncomingCallLog, pause, ConfirmationGate, extension points from 0.1. Remove `ping`.
-- ✅ `appfunctions-testing` tests cover each function, gating and error mapping. Manual check with the testing agent app. Cleanliness check passes.
+- **First delete the `ping` service** (`app/src/debug`), before adding any game function, so there is never more than one service.
+- `GameAppFunctionService` with the 13 escape tools, per-game function sets, DTOs, exception mapping, FunctionGate, reset, app_metadata, IncomingCallLog, pause, ConfirmationGate, extension points from 0.1.
+- ✅ `appfunctions-testing` tests cover each function, gating, error mapping, and illegal moves rejected by the engine while their function is enabled. Manual check with the testing agent app. Cleanliness check passes.
 - ➜ **Create `demo/adb-bridge` from `main` here.**
 
 **M4 — touch UI**
@@ -343,7 +370,7 @@ Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" lin
 - ✅ Human and an agent session play the same seed without sharing state (agent side verified on the demo branch after merge).
 
 **M6 — cold cases**
-- CaseGenerator, CaseValidator, CaseEngine, 6 tools, Ashford case, confirmation for `accuse`. Optionally 1.1.0-alpha01 + `@AppFunctionBehaviorHints` on `accuse` and `escape`.
+- CaseGenerator, CaseValidator, CaseEngine, 6 tools (added to `GameAppFunctionService`), Ashford case, confirmation for `accuse`. Optionally the 1.1.0 alphas: `@AppFunctionBehaviorHints` on `accuse` and `escape`, and the input-required exception for confirmation.
 - ✅ 1,000 seeds per difficulty uniquely solvable; culprit roughly uniform.
 
 **M7 — release hardening for validation**
@@ -428,10 +455,13 @@ Takeaway: build the functions once; who may call them is Android's policy, not y
 | AppFunctions API names differ from this plan | Verify in M0/M3 against reference and samples |
 | `cmd app_function` output/flags differ from docs | D1 fixtures and parser tests |
 | adb execution blocked on some builds | Demo uses a debug build on a dev device; confirm in D1 |
+| Demo phone is on API 36.0, so adb can't reach AppFunctions | Use an API 37 emulator for the demo branch, unless an API 36.1+ phone turns up |
 | Quoting bugs (JSON through `adb shell`) | Single quoting helper + tests |
 | Long-held calls time out (adb or an on-device assistant) | Two-step ConfirmationGate never holds a call open |
 | AGP 9.x + KSP + Hilt compatibility | Check versions together in M0; pin a known-good set and record it in README |
-| Hilt injection into the KSP-generated service | Verify in M3; fallback to `EntryPointAccessors` |
+| Hilt injection into the KSP-generated service | `ping` uses an injected class in M0; confirm again in M3; fallback to `EntryPointAccessors` |
+| A second AppFunction service breaks Android 16 | Single `GameAppFunctionService`; cleanliness check allows at most one |
+| Gating bypassed with `set-enabled` | Engine validates every move |
 | Hilt duplicate bindings when the demo branch adds hooks | Optional bindings + multibindings on `main` (0.1) |
 | Subscription limits during rehearsal/bench | Small bench sizes; bench days before; replay fallback |
 | Unfair generated rooms/cases | Solver/validator, shortcut check, hand-play 20 seeds per venue |
@@ -445,7 +475,12 @@ Takeaway: build the functions once; who may call them is Android's policy, not y
 - Content generated per seed; tools static (2026-12-09).
 - Bridge exposes generic list/execute tools, so discovery and re-discovery are visible.
 - Phone assistants other than Gemini cannot call third-party AppFunctions today; Gemini only via the Connected Apps preview (Track G, optional).
-- Claude Code starts from Tharun's own Android Studio project.
+- Project created from scratch in M0; package `com.tharunsaiputta.lockedin` (2026-12-22, replaces "start from Tharun's own project").
+- One AppFunction service for both games; the active game selects the enabled set (2026-12-22).
+- The engine is authoritative; gating is only a discovery hint (2026-12-22).
+- Scoring: wrong-length codes are free, wrong codes and riddle answers −5, unlimited riddle attempts (2026-12-22).
+- Gradle runs on Android Studio's JDK 21 (2026-12-22).
+- API 36.0 devices are fine for `main`; the demo branch needs API 36.1+ and uses an API 37 emulator (2026-12-22).
 - **Two branches**: `main` stays clean and shareable for Google validation; all adb/bridge/demo code lives on `demo/adb-bridge`, merged one way from `main` (2026-12-10).
 
 ## 12. References (check before coding)

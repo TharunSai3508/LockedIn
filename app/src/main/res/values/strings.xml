@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Locked In</string>
+    <string name="app_functions_description">Play escape rooms and detective cases.</string>
+    <string name="placeholder_status">Project setup complete. The game arrives in a later phase.</string>
+</resources>
