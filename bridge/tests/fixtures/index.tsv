@@ -1,0 +1,23 @@
+hook_hello.txt	0	am broadcast --include-stopped-packages -n com.tharunsaiputta.lockedin/.demo.BridgeReceiver -a HELLO --es agent 'Some agent'
+hook_new_game.txt	0	am broadcast --include-stopped-packages -n com.tharunsaiputta.lockedin/.demo.BridgeReceiver -a NEW_GAME --es game classic_lab
+hook_refused.txt	0	am broadcast --include-stopped-packages -n com.tharunsaiputta.lockedin/.demo.BridgeReceiver -a NEW_GAME --es seed xyz
+status_playing.txt	0	content query --uri content://com.tharunsaiputta.lockedin.demo/status
+list.txt	0	cmd app_function list-app-functions --package com.tharunsaiputta.lockedin
+list_unknown_package.txt	0	cmd app_function list-app-functions --package com.example.none
+is_enabled.txt	0	cmd app_function is-enabled --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#lookAround'
+is_disabled.txt	0	cmd app_function is-enabled --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#openDoor'
+result_object.txt	0	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#lookAround' --parameters '{}'
+result_empty_list.txt	0	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#getInventory' --parameters '{}'
+result_action.txt	0	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#enterCode' --parameters '{"code":"1234"}'
+result_yaml.txt	0	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#lookAround' --parameters '{}' --brief-yaml
+error_not_found.txt	255	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#inspect' --parameters '{"target":"crowbar"}'
+error_invalid_argument.txt	255	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#enterCode' --parameters '{"code":"741"}'
+error_disabled.txt	255	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#openDoor' --parameters '{}'
+error_unknown_function.txt	255	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#noSuch' --parameters '{}'
+error_missing_parameter.txt	255	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#inspect' --parameters '{}'
+error_broken_json.txt	255	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#inspect' --parameters '{broken'
+hook_pause.txt	0	am broadcast --include-stopped-packages -n com.tharunsaiputta.lockedin/.demo.BridgeReceiver -a PAUSE
+error_paused.txt	255	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#lookAround' --parameters '{}'
+status_paused.txt	0	content query --uri content://com.tharunsaiputta.lockedin.demo/status
+hook_resume.txt	0	am broadcast --include-stopped-packages -n com.tharunsaiputta.lockedin/.demo.BridgeReceiver -a RESUME
+error_not_allowed.txt	255	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#escape' --parameters '{}'

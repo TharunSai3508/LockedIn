@@ -23,4 +23,5 @@ rootProject.name = "LockedIn"
 
 include(":app")
 include(":core")
+include(":demo-hooks")
 include(":game")

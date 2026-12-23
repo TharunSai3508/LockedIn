@@ -1,0 +1,2 @@
+Broadcasting: Intent { act=NEW_GAME flg=0x400020 cmp=com.tharunsaiputta.lockedin/.demo.BridgeReceiver (has extras) }
+Broadcast completed: result=0, data="seed must be 4 hex digits, such as 4F2A"

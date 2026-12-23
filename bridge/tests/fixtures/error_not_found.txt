@@ -1,0 +1,1 @@
+Error executing app function: android.app.appfunctions.AppFunctionException: There is no "crowbar" here. You see: painting, desk drawer, bookshelf, wall, keypad door. (code 1500). See logcat for more details. 

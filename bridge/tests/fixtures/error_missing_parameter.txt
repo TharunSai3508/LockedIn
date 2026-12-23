@@ -1,0 +1,1 @@
+Error executing app function: android.app.appfunctions.AppFunctionException: Parameter target should be the type of AppFunctionStringTypeMetadata(isNullable=false, description=, patternMatchers=null, format=null, enumValues=null) (code 1001). See logcat for more details. 

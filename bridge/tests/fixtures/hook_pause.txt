@@ -1,0 +1,2 @@
+Broadcasting: Intent { act=PAUSE flg=0x400020 cmp=com.tharunsaiputta.lockedin/.demo.BridgeReceiver }
+Broadcast completed: result=-1, data="Paused"

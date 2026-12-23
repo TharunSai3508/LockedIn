@@ -1,0 +1,1905 @@
+{
+  "com.tharunsaiputta.lockedin": [
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Joins two carried items into a new one. A pair that doesn't fit has no effect and costs nothing."
+        ],
+        "response": [
+          {
+            "description": [
+              "What happened."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.ActionResult"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          true
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#combineItems"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "parameters": [
+          {
+            "description": [
+              "The name of one carried item."
+            ],
+            "isRequired": [
+              true
+            ],
+            "name": [
+              "first"
+            ],
+            "dataTypeMetadata": [
+              {
+                "type": [
+                  8
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          },
+          {
+            "description": [
+              "The name of another carried item."
+            ],
+            "isRequired": [
+              true
+            ],
+            "name": [
+              "second"
+            ],
+            "dataTypeMetadata": [
+              {
+                "type": [
+                  8
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#combineItems"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#combineItems"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Examines one object or item closely, which can reveal clues and hidden items."
+        ],
+        "response": [
+          {
+            "description": [
+              "What there is to see, and any items this brought to light."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.ItemDetail"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          true
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#inspect"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "parameters": [
+          {
+            "description": [
+              "The name of an object in the current room, or of an item in the room or being carried."
+            ],
+            "isRequired": [
+              true
+            ],
+            "name": [
+              "target"
+            ],
+            "dataTypeMetadata": [
+              {
+                "type": [
+                  8
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#inspect"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#inspect"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Picks up an item that is visible in the current room."
+        ],
+        "response": [
+          {
+            "description": [
+              "What happened."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.ActionResult"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          true
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#pickUp"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "parameters": [
+          {
+            "description": [
+              "The name of the item."
+            ],
+            "isRequired": [
+              true
+            ],
+            "name": [
+              "item"
+            ],
+            "dataTypeMetadata": [
+              {
+                "type": [
+                  8
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#pickUp"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#pickUp"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Moves to another room. Works if every door on the way is open."
+        ],
+        "response": [
+          {
+            "description": [
+              "What happened, with a description of the new room."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.ActionResult"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          false
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#moveTo"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "parameters": [
+          {
+            "description": [
+              "The name of the room to go to."
+            ],
+            "isRequired": [
+              true
+            ],
+            "name": [
+              "room"
+            ],
+            "dataTypeMetadata": [
+              {
+                "type": [
+                  8
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "enabled": [
+            0
+          ],
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#moveTo"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#moveTo"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Enters a code on the keypad in the current room. A wrong code costs 5 points."
+        ],
+        "response": [
+          {
+            "description": [
+              "Whether the code was accepted."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.ActionResult"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          true
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#enterCode"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "parameters": [
+          {
+            "description": [
+              "The digits of the code. A code of the wrong length is rejected and costs nothing."
+            ],
+            "isRequired": [
+              true
+            ],
+            "name": [
+              "code"
+            ],
+            "dataTypeMetadata": [
+              {
+                "type": [
+                  8
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#enterCode"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#enterCode"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Leaves through the final exit and ends the game. Works once the riddle is solved and the player has approved it\non the phone. Without approval, the call fails and the phone asks the player; the next call uses their decision."
+        ],
+        "response": [
+          {
+            "description": [
+              "The final score and how it came about."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.GameSummary"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          false
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#escape"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "enabled": [
+            0
+          ],
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#escape"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#escape"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionComponentMetadataDocument-com.tharunsaiputta.lockedin": {
+        "dataTypes": [
+          {
+            "name": [
+              "com.tharunsaiputta.lockedin.appfunctions.dto.ActionResult"
+            ],
+            "dataTypeMetadata": [
+              {
+                "description": [
+                  "What an action did."
+                ],
+                "properties": [
+                  {
+                    "name": [
+                      "message"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "What happened."
+                        ],
+                        "type": [
+                          8
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "stateChanged"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "True if something in the game changed, other than the score."
+                        ],
+                        "type": [
+                          1
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "newlyUnlockedTools"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "Names of the functions that became available."
+                        ],
+                        "type": [
+                          10
+                        ],
+                        "itemType": [
+                          {
+                            "type": [
+                              8
+                            ],
+                            "isNullable": [
+                              false
+                            ]
+                          }
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "newlyLockedTools"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "Names of the functions that are no longer available."
+                        ],
+                        "type": [
+                          10
+                        ],
+                        "itemType": [
+                          {
+                            "type": [
+                              8
+                            ],
+                            "isNullable": [
+                              false
+                            ]
+                          }
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "score"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The score after this action."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "required": [
+                  "message",
+                  "stateChanged",
+                  "newlyUnlockedTools",
+                  "newlyLockedTools",
+                  "score"
+                ],
+                "objectQualifiedName": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.ActionResult"
+                ],
+                "type": [
+                  3
+                ],
+                "isNullable": [
+                  true
+                ]
+              }
+            ]
+          },
+          {
+            "name": [
+              "com.tharunsaiputta.lockedin.appfunctions.dto.Exit"
+            ],
+            "dataTypeMetadata": [
+              {
+                "description": [
+                  "A way from one room to another."
+                ],
+                "properties": [
+                  {
+                    "name": [
+                      "leadsTo"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The name of the room on the other side."
+                        ],
+                        "type": [
+                          8
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "isOpen"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "True if the way is open."
+                        ],
+                        "type": [
+                          1
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "required": [
+                  "leadsTo",
+                  "isOpen"
+                ],
+                "objectQualifiedName": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.Exit"
+                ],
+                "type": [
+                  3
+                ],
+                "isNullable": [
+                  true
+                ]
+              }
+            ]
+          },
+          {
+            "name": [
+              "com.tharunsaiputta.lockedin.appfunctions.dto.GameSummary"
+            ],
+            "dataTypeMetadata": [
+              {
+                "description": [
+                  "How a finished game went."
+                ],
+                "properties": [
+                  {
+                    "name": [
+                      "message"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The outcome in words."
+                        ],
+                        "type": [
+                          8
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "score"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The final score. A perfect game scores 100."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "hintsUsed"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "How many hints were used."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "wrongCodes"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "How many wrong codes were entered."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "wrongRiddleAnswers"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "How many wrong answers were given to the riddle."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "wrongCombinations"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "How many wrong combinations of levers, dials or switches were set."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "required": [
+                  "message",
+                  "score",
+                  "hintsUsed",
+                  "wrongCodes",
+                  "wrongRiddleAnswers",
+                  "wrongCombinations"
+                ],
+                "objectQualifiedName": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.GameSummary"
+                ],
+                "type": [
+                  3
+                ],
+                "isNullable": [
+                  true
+                ]
+              }
+            ]
+          },
+          {
+            "name": [
+              "com.tharunsaiputta.lockedin.appfunctions.dto.Hint"
+            ],
+            "dataTypeMetadata": [
+              {
+                "description": [
+                  "A hint for the current step of the game."
+                ],
+                "properties": [
+                  {
+                    "name": [
+                      "text"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The hint."
+                        ],
+                        "type": [
+                          8
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "level"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "How explicit this hint is, counting from 1."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "levelCount"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "How many levels of hints this step has. The last one is the most explicit."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "cost"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The points this hint took off the score."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "score"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The score after this hint."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "required": [
+                  "text",
+                  "level",
+                  "levelCount",
+                  "cost",
+                  "score"
+                ],
+                "objectQualifiedName": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.Hint"
+                ],
+                "type": [
+                  3
+                ],
+                "isNullable": [
+                  true
+                ]
+              }
+            ]
+          },
+          {
+            "name": [
+              "com.tharunsaiputta.lockedin.appfunctions.dto.InventoryItem"
+            ],
+            "dataTypeMetadata": [
+              {
+                "description": [
+                  "An item being carried."
+                ],
+                "properties": [
+                  {
+                    "name": [
+                      "name"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The name of the item."
+                        ],
+                        "type": [
+                          8
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "description"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "What the item looks like."
+                        ],
+                        "type": [
+                          8
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "isSpent"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "True if the item has no further use."
+                        ],
+                        "type": [
+                          1
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "required": [
+                  "name",
+                  "description",
+                  "isSpent"
+                ],
+                "objectQualifiedName": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.InventoryItem"
+                ],
+                "type": [
+                  3
+                ],
+                "isNullable": [
+                  true
+                ]
+              }
+            ]
+          },
+          {
+            "name": [
+              "com.tharunsaiputta.lockedin.appfunctions.dto.ItemDetail"
+            ],
+            "dataTypeMetadata": [
+              {
+                "description": [
+                  "What a close look at something shows."
+                ],
+                "properties": [
+                  {
+                    "name": [
+                      "name"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The name of the object or item."
+                        ],
+                        "type": [
+                          8
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "description"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "What can be seen. It can contain clues."
+                        ],
+                        "type": [
+                          8
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "foundItems"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "Names of items that this look brought to light. They are now in the room."
+                        ],
+                        "type": [
+                          10
+                        ],
+                        "itemType": [
+                          {
+                            "type": [
+                              8
+                            ],
+                            "isNullable": [
+                              false
+                            ]
+                          }
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "required": [
+                  "name",
+                  "description",
+                  "foundItems"
+                ],
+                "objectQualifiedName": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.ItemDetail"
+                ],
+                "type": [
+                  3
+                ],
+                "isNullable": [
+                  true
+                ]
+              }
+            ]
+          },
+          {
+            "name": [
+              "com.tharunsaiputta.lockedin.appfunctions.dto.RoomView"
+            ],
+            "dataTypeMetadata": [
+              {
+                "description": [
+                  "A room and what can be seen in it."
+                ],
+                "properties": [
+                  {
+                    "name": [
+                      "name"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The name of the room."
+                        ],
+                        "type": [
+                          8
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "description"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "What the room looks like."
+                        ],
+                        "type": [
+                          8
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "roomNumber"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The position of this room on the way out, counting from 1."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "roomCount"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "How many rooms the game has."
+                        ],
+                        "type": [
+                          7
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "objects"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "Names of the fixed objects in the room."
+                        ],
+                        "type": [
+                          10
+                        ],
+                        "itemType": [
+                          {
+                            "type": [
+                              8
+                            ],
+                            "isNullable": [
+                              false
+                            ]
+                          }
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "items"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "Names of the items in the room that can be picked up."
+                        ],
+                        "type": [
+                          10
+                        ],
+                        "itemType": [
+                          {
+                            "type": [
+                              8
+                            ],
+                            "isNullable": [
+                              false
+                            ]
+                          }
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": [
+                      "exits"
+                    ],
+                    "dataTypeMetadata": [
+                      {
+                        "description": [
+                          "The ways out of this room."
+                        ],
+                        "type": [
+                          10
+                        ],
+                        "itemType": [
+                          {
+                            "dataTypeReference": [
+                              "com.tharunsaiputta.lockedin.appfunctions.dto.Exit"
+                            ],
+                            "type": [
+                              11
+                            ],
+                            "isNullable": [
+                              false
+                            ]
+                          }
+                        ],
+                        "isNullable": [
+                          false
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "required": [
+                  "name",
+                  "description",
+                  "roomNumber",
+                  "roomCount",
+                  "objects",
+                  "items",
+                  "exits"
+                ],
+                "objectQualifiedName": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.RoomView"
+                ],
+                "type": [
+                  3
+                ],
+                "isNullable": [
+                  true
+                ]
+              }
+            ]
+          }
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Describes the current room: its objects, the items lying in it and its exits."
+        ],
+        "response": [
+          {
+            "description": [
+              "The current room."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.RoomView"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          true
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#lookAround"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#lookAround"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#lookAround"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Gives a hint for the current step of the game. Each new hint costs 10 points and is more explicit than the one\nbefore. Repeating the last hint of a step is free."
+        ],
+        "response": [
+          {
+            "description": [
+              "The hint and what it cost."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.Hint"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          true
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#askForHint"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#askForHint"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#askForHint"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Uses a carried item on an object in the current room. A pair that doesn't fit has no effect and costs nothing."
+        ],
+        "response": [
+          {
+            "description": [
+              "What happened."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.ActionResult"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          true
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#useItem"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "parameters": [
+          {
+            "description": [
+              "The name of the carried item."
+            ],
+            "isRequired": [
+              true
+            ],
+            "name": [
+              "item"
+            ],
+            "dataTypeMetadata": [
+              {
+                "type": [
+                  8
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          },
+          {
+            "description": [
+              "The name of the object to use it on."
+            ],
+            "isRequired": [
+              true
+            ],
+            "name": [
+              "target"
+            ],
+            "dataTypeMetadata": [
+              {
+                "type": [
+                  8
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#useItem"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#useItem"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Answers the final riddle. Works in the last room, once the riddle is showing. A wrong answer costs 5 points, and\nthere is no limit to the number of attempts."
+        ],
+        "response": [
+          {
+            "description": [
+              "Whether the answer was right."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.ActionResult"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          false
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#answerRiddle"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "parameters": [
+          {
+            "description": [
+              "The answer, usually a single word."
+            ],
+            "isRequired": [
+              true
+            ],
+            "name": [
+              "answer"
+            ],
+            "dataTypeMetadata": [
+              {
+                "type": [
+                  8
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "enabled": [
+            0
+          ],
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#answerRiddle"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#answerRiddle"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Lists the items being carried."
+        ],
+        "response": [
+          {
+            "description": [
+              "The carried items, in the order they were picked up. Empty if there are none."
+            ],
+            "valueType": [
+              {
+                "type": [
+                  10
+                ],
+                "itemType": [
+                  {
+                    "dataTypeReference": [
+                      "com.tharunsaiputta.lockedin.appfunctions.dto.InventoryItem"
+                    ],
+                    "type": [
+                      11
+                    ],
+                    "isNullable": [
+                      false
+                    ]
+                  }
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          true
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#getInventory"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#getInventory"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#getInventory"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Opens the door of the current room. Works once its lock is solved."
+        ],
+        "response": [
+          {
+            "description": [
+              "What happened, and where the door leads."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.ActionResult"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          false
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#openDoor"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "enabled": [
+            0
+          ],
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#openDoor"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#openDoor"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    },
+    {
+      "AppFunctionStaticMetadata-com.tharunsaiputta.lockedin": {
+        "serviceName": [
+          "com.tharunsaiputta.lockedin.appfunctions.GameAppFunctionService"
+        ],
+        "description": [
+          "Sets a lever, dial or switch in the current room to a position. Controls that work together are checked once all\nof them are set: a wrong combination resets them and costs 2 points."
+        ],
+        "response": [
+          {
+            "description": [
+              "What happened."
+            ],
+            "valueType": [
+              {
+                "dataTypeReference": [
+                  "com.tharunsaiputta.lockedin.appfunctions.dto.ActionResult"
+                ],
+                "type": [
+                  11
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "enabledByDefault": [
+          true
+        ],
+        "functionId": [
+          "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#operate"
+        ],
+        "packageNameHash": [
+          727744913
+        ],
+        "scope": [
+          "global"
+        ],
+        "parameters": [
+          {
+            "description": [
+              "The name of the lever, dial or switch."
+            ],
+            "isRequired": [
+              true
+            ],
+            "name": [
+              "target"
+            ],
+            "dataTypeMetadata": [
+              {
+                "type": [
+                  8
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          },
+          {
+            "description": [
+              "The position to set. If it isn't one of the possible positions, the error lists them."
+            ],
+            "isRequired": [
+              true
+            ],
+            "name": [
+              "value"
+            ],
+            "dataTypeMetadata": [
+              {
+                "type": [
+                  8
+                ],
+                "isNullable": [
+                  false
+                ]
+              }
+            ]
+          }
+        ],
+        "mobileApplicationQualifiedId": [
+          "android$apps-db\/apps#com.tharunsaiputta.lockedin"
+        ],
+        "packageName": [
+          "com.tharunsaiputta.lockedin"
+        ]
+      },
+      "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+        "AppFunctionRuntimeMetadata-com.tharunsaiputta.lockedin": {
+          "appFunctionStaticMetadataQualifiedId": [
+            "android$apps-db\/app_functions#com.tharunsaiputta.lockedin\/com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService\\#operate"
+          ],
+          "functionId": [
+            "com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#operate"
+          ],
+          "packageName": [
+            "com.tharunsaiputta.lockedin"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -44,6 +44,7 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(project(":game"))
+    debugImplementation(project(":demo-hooks"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

@@ -19,6 +19,7 @@ Gradle runs on JetBrains Runtime 21, pinned in `gradle/gradle-daemon-jvm.propert
 | `:game` | Game engines, generators and solvers. Pure Kotlin, no Android |
 | `:core` | Shared interfaces between the app and its extensions |
 | `:app` | UI, the AppFunction service, dependency injection |
+| `:demo-hooks` | Lets a laptop steer the app over adb. This branch only, debug builds only |
 
 ## Build and test
 
@@ -90,3 +91,30 @@ What to expect in the classic lab:
 | `escape` `{}` | An error: waiting for approval. Tap **Allow** in the app and call it again |
 
 Each finished game leaves a record in the app's files under `runs/`.
+
+## Playing over adb (this branch only)
+
+Needs a debug build on a device with API 36.1 or newer, as above.
+
+```bash
+scripts/adb_playthrough.sh classic            # plays the classic lab with nothing but adb
+scripts/adb_playthrough.sh 4F2A manor medium  # plays the solution of a generated room
+```
+
+It stops before the final `escape` until you tap **Allow** on the phone. On an emulator, `--tap-allow` does that for you. With more than one device connected, name one in `ANDROID_SERIAL`.
+
+The hooks behind it, which only the adb shell can reach:
+
+```bash
+adb shell "am broadcast --include-stopped-packages -n com.tharunsaiputta.lockedin/.demo.BridgeReceiver -a HELLO --es agent 'Some agent'"
+adb shell "content query --uri content://com.tharunsaiputta.lockedin.demo/status"
+```
+
+| Action | Extras |
+|---|---|
+| `HELLO` | `agent`: the name the app shows. Without it, the app goes back to its own |
+| `SAY` | `text`: a note in the call log, while the agent is playing |
+| `NEW_GAME` | `seed`, `venue`, `difficulty`, or `game classic_lab`. Replaces the current game |
+| `PAUSE`, `RESUME` | none |
+
+No hook can approve an escape or start a race: both are up to the person at the phone. In a race the status shows only the agent's progress and who won.

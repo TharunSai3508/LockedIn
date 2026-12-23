@@ -1,0 +1,17 @@
+{
+  "androidAppfunctionsReturnValue": [
+    {
+      "score": [
+        95
+      ],
+      "newlyLockedTools": [],
+      "stateChanged": [
+        false
+      ],
+      "message": [
+        "The keypad flashes red. Wrong code."
+      ],
+      "newlyUnlockedTools": []
+    }
+  ]
+}

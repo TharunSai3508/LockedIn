@@ -1,0 +1,1 @@
+Row: 0 json={"state":"paused","mode":"watch","game":"classic_lab","room":"The study","score":95,"progress":{"done":0,"total":8},"enabledFunctions":["askForHint","combineItems","enterCode","getInventory","inspect","lookAround","operate","pickUp","useItem"]}
