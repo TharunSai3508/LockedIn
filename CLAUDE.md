@@ -33,6 +33,7 @@ Android game where every action is an AppFunction. No LLM in the app: external a
 ## Commands
 - Build: `./gradlew :app:assembleDebug`
 - JVM tests: `./gradlew :game:test`
+- Walkthrough of a seed: `./gradlew :game:printRoom --args="4F2A lab medium"`
 - All tests: `./gradlew test connectedAndroidTest`
 - Clean check (main): `scripts/check_main_clean.sh`
 - Manual AppFunction check: see README (`adb shell cmd app_function list-app-functions --package <pkg>`)

@@ -2,7 +2,7 @@
 
 An Android puzzle game where every action is an [AppFunction](https://developer.android.com/ai/appfunctions). The app contains no AI model: assistants play it by discovering and calling its functions, and the phone shows each call live.
 
-Status: project setup (M0). The game itself starts in M1. See `plan.md` for the full plan and `docs/design/` for the approved screens.
+Status: the escape room engine, generator and solver work (M2). The AppFunctions come in M3 and the screens in M4. See `plan.md` for the full plan and `docs/design/` for the approved screens.
 
 ## Requirements
 
@@ -25,6 +25,7 @@ Gradle runs on JetBrains Runtime 21, pinned in `gradle/gradle-daemon-jvm.propert
 ```bash
 ./gradlew :app:assembleDebug            # debug build
 ./gradlew :game:test                    # JVM tests
+./gradlew :game:printRoom --args="4F2A lab medium"   # walkthrough of a generated room (spoilers)
 ./gradlew test connectedAndroidTest     # all tests (needs a device)
 scripts/check_main_clean.sh             # required before every commit on main
 ```
@@ -42,6 +43,7 @@ Pinned as a set in `gradle/libs.versions.toml`:
 | Kotlin | 2.4.21 | Hilt 2.61 bundles a Kotlin 2.3 metadata reader, so 2.5 waits for a newer Hilt |
 | KSP | 2.3.16 | Includes fixes for AGP's built-in Kotlin |
 | Hilt | 2.61 | |
+| kotlinx.serialization | 1.12.0 | Reads the venue files in `:game` |
 | AppFunctions | 1.0.0 | Needs compileSdk 37 and AGP 9.1+ |
 | Compose BOM | 2026.09.00 | Newest that works with SDK Platform 37.0; later ones need 37.1 |
 

@@ -164,6 +164,9 @@ data class Riddle(
     val solvedMessage: String,
     /** Given for free after several wrong answers. */
     val strongerHint: String,
+    /** The riddle can't be answered until this flag is set. Null if it is available from the start. */
+    val availableWhen: String? = null,
+    val unavailableMessage: String = "The riddle can't be answered yet.",
 )
 
 /** Hints for one step of the solution, from vague to explicit. */
@@ -177,7 +180,7 @@ data class HintStep(
 object Flags {
     const val RIDDLE_SOLVED = "riddle-solved"
 
-    fun inspected(objectId: String) = "inspected:$objectId"
+    fun inspected(id: String) = "inspected:$id"
     fun taken(itemId: String) = "taken:$itemId"
     fun used(itemId: String, targetId: String) = "used:$itemId>$targetId"
     fun combined(resultId: String) = "combined:$resultId"

@@ -1,0 +1,770 @@
+{
+  "id": "lab",
+  "name": "Abandoned lab",
+  "rooms": [
+    {
+      "name": "The study",
+      "description": "A dusty study with papers all over the floor.",
+      "synonyms": [
+        "office"
+      ],
+      "door": {
+        "name": "steel door",
+        "description": "A plain steel door.",
+        "synonyms": [
+          "metal door"
+        ]
+      },
+      "hiders": [
+        {
+          "name": "painting",
+          "description": "A gloomy landscape that hangs crooked.",
+          "synonyms": [
+            "picture",
+            "landscape"
+          ],
+          "place": "behind it"
+        },
+        {
+          "name": "rug",
+          "description": "A worn rug with one corner turned up.",
+          "synonyms": [
+            "carpet",
+            "mat"
+          ],
+          "place": "under it"
+        }
+      ],
+      "containers": [
+        {
+          "name": "desk drawer",
+          "description": "A deep drawer in an oak desk.",
+          "synonyms": [
+            "drawer"
+          ]
+        },
+        {
+          "name": "filing cabinet",
+          "description": "A grey cabinet for files.",
+          "synonyms": [
+            "file cabinet"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "wall",
+          "description": "A bare wall with peeling paint.",
+          "synonyms": [
+            "bare wall"
+          ]
+        },
+        {
+          "name": "whiteboard",
+          "description": "A whiteboard that was wiped in a hurry.",
+          "synonyms": [
+            "white board"
+          ]
+        },
+        {
+          "name": "desk lid",
+          "description": "The leather top of the desk.",
+          "synonyms": [
+            "desktop",
+            "desk top"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "bookshelf",
+        "description": "A tall bookshelf.",
+        "synonyms": [
+          "book shelf",
+          "shelf",
+          "books"
+        ],
+        "things": "books"
+      },
+      "redHerrings": [
+        {
+          "name": "typewriter",
+          "description": "An old typewriter. The ribbon has dried out."
+        },
+        {
+          "name": "coat stand",
+          "description": "A white coat hangs on it. The pockets are empty.",
+          "synonyms": [
+            "coat",
+            "coat rack"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The chemistry room",
+      "description": "A long room with sinks, burners and a sharp smell.",
+      "synonyms": [
+        "chemistry lab",
+        "chemistry"
+      ],
+      "door": {
+        "name": "sliding door",
+        "description": "A heavy door on a rail."
+      },
+      "hiders": [
+        {
+          "name": "fume hood",
+          "description": "A glass cabinet with a silent fan.",
+          "synonyms": [
+            "hood",
+            "fume cupboard"
+          ],
+          "place": "inside it"
+        },
+        {
+          "name": "waste bin",
+          "description": "A yellow bin for broken glass.",
+          "synonyms": [
+            "bin",
+            "trash can"
+          ],
+          "place": "at the bottom of it"
+        }
+      ],
+      "containers": [
+        {
+          "name": "sample case",
+          "description": "A padded case for glass samples.",
+          "synonyms": [
+            "case"
+          ]
+        },
+        {
+          "name": "acid cabinet",
+          "description": "A small cabinet with a warning sign.",
+          "synonyms": [
+            "acid cupboard"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "blackboard",
+          "description": "A blackboard covered in half-erased formulas.",
+          "synonyms": [
+            "chalkboard",
+            "board"
+          ]
+        },
+        {
+          "name": "tiled wall",
+          "description": "White tiles above the sinks.",
+          "synonyms": [
+            "tiles"
+          ]
+        },
+        {
+          "name": "workbench",
+          "description": "A long bench with burn marks.",
+          "synonyms": [
+            "bench",
+            "work bench"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "chemical rack",
+        "description": "A wooden rack.",
+        "synonyms": [
+          "rack",
+          "shelf"
+        ],
+        "things": "bottles"
+      },
+      "redHerrings": [
+        {
+          "name": "microscope",
+          "description": "A brass microscope. There is nothing under the lens."
+        },
+        {
+          "name": "burner",
+          "description": "A gas burner. The gas has been turned off.",
+          "synonyms": [
+            "gas burner"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The cold store",
+      "description": "A chilly room lined with metal shelves. Your breath makes clouds.",
+      "synonyms": [
+        "cold room",
+        "store"
+      ],
+      "door": {
+        "name": "insulated door",
+        "description": "A thick door with a rubber seal.",
+        "synonyms": [
+          "freezer door"
+        ]
+      },
+      "hiders": [
+        {
+          "name": "ice box",
+          "description": "A blue box half full of melting ice.",
+          "synonyms": [
+            "icebox",
+            "cooler"
+          ],
+          "place": "under the ice"
+        },
+        {
+          "name": "coil of hose",
+          "description": "A thick hose, coiled on the floor.",
+          "synonyms": [
+            "hose"
+          ],
+          "place": "in the middle of it"
+        }
+      ],
+      "containers": [
+        {
+          "name": "steel locker",
+          "description": "A narrow steel locker.",
+          "synonyms": [
+            "locker"
+          ]
+        },
+        {
+          "name": "specimen chest",
+          "description": "A white chest with a rusty latch.",
+          "synonyms": [
+            "chest"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "frosted window",
+          "description": "A small window covered in frost.",
+          "synonyms": [
+            "window"
+          ]
+        },
+        {
+          "name": "metal panel",
+          "description": "A bare metal panel screwed to the wall.",
+          "synonyms": [
+            "panel wall"
+          ]
+        },
+        {
+          "name": "crate lid",
+          "description": "The flat lid of a wooden crate.",
+          "synonyms": [
+            "crate"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "wire shelf",
+        "description": "A shelf made of wire.",
+        "synonyms": [
+          "shelf",
+          "shelves"
+        ],
+        "things": "jars"
+      },
+      "redHerrings": [
+        {
+          "name": "thermometer",
+          "description": "A long thermometer. It is well below freezing."
+        },
+        {
+          "name": "pair of gloves",
+          "description": "Thick gloves, stiff with cold.",
+          "synonyms": [
+            "gloves"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The generator room",
+      "description": "A low room full of pipes, with a silent generator in the middle.",
+      "synonyms": [
+        "generator hall",
+        "power room"
+      ],
+      "door": {
+        "name": "fire door",
+        "description": "A red door with a push bar."
+      },
+      "hiders": [
+        {
+          "name": "tool bag",
+          "description": "A canvas bag with worn handles.",
+          "synonyms": [
+            "bag"
+          ],
+          "place": "inside it"
+        },
+        {
+          "name": "air vent",
+          "description": "A vent with a loose grille.",
+          "synonyms": [
+            "vent",
+            "grille"
+          ],
+          "place": "behind the grille"
+        }
+      ],
+      "containers": [
+        {
+          "name": "fuse box",
+          "description": "A grey box with a metal door.",
+          "synonyms": [
+            "fusebox"
+          ]
+        },
+        {
+          "name": "parts bin",
+          "description": "A sturdy bin for spare parts.",
+          "synonyms": [
+            "spares bin"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "generator cover",
+          "description": "The wide steel cover of the generator.",
+          "synonyms": [
+            "generator",
+            "cover"
+          ]
+        },
+        {
+          "name": "concrete floor",
+          "description": "A smooth concrete floor.",
+          "synonyms": [
+            "floor"
+          ]
+        },
+        {
+          "name": "notice board",
+          "description": "A cork board without any notices.",
+          "synonyms": [
+            "noticeboard"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "parts rack",
+        "description": "A rack for spare parts.",
+        "synonyms": [
+          "rack",
+          "shelf"
+        ],
+        "things": "cans"
+      },
+      "redHerrings": [
+        {
+          "name": "pressure gauge",
+          "description": "The needle rests at the very bottom.",
+          "synonyms": [
+            "gauge"
+          ]
+        },
+        {
+          "name": "oil drum",
+          "description": "An empty drum. It sounds hollow.",
+          "synonyms": [
+            "drum"
+          ]
+        }
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "small key",
+      "description": "A small brass key.",
+      "synonyms": [
+        "key"
+      ],
+      "parts": {
+        "first": {
+          "name": "small key bow",
+          "description": "The round handle of a small key. The rest has snapped off.",
+          "synonyms": [
+            "bow"
+          ]
+        },
+        "second": {
+          "name": "small key blade",
+          "description": "The toothed end of a small key, without a handle.",
+          "synonyms": [
+            "blade"
+          ]
+        },
+        "message": "The two halves of the small key click together."
+      }
+    },
+    {
+      "name": "steel key",
+      "description": "A heavy steel key.",
+      "synonyms": [
+        "key"
+      ],
+      "parts": {
+        "first": {
+          "name": "steel key handle",
+          "description": "A steel handle with a slot in it.",
+          "synonyms": [
+            "handle"
+          ]
+        },
+        "second": {
+          "name": "steel key bit",
+          "description": "A steel key bit that slots into something.",
+          "synonyms": [
+            "key bit"
+          ]
+        },
+        "message": "The bit slides into the handle. You have a steel key."
+      }
+    },
+    {
+      "name": "access card",
+      "description": "A plastic card with a magnetic stripe.",
+      "synonyms": [
+        "card",
+        "keycard"
+      ],
+      "parts": {
+        "first": {
+          "name": "left card half",
+          "description": "The left half of an access card. The edge is jagged.",
+          "synonyms": [
+            "left half"
+          ]
+        },
+        "second": {
+          "name": "right card half",
+          "description": "The right half of an access card. The edge is jagged.",
+          "synonyms": [
+            "right half"
+          ]
+        },
+        "message": "The jagged edges match. The access card is whole again."
+      }
+    },
+    {
+      "name": "copper key",
+      "description": "A key made of reddish metal.",
+      "synonyms": [
+        "key"
+      ],
+      "parts": {
+        "first": {
+          "name": "copper key ring end",
+          "description": "A ring with a broken copper shaft.",
+          "synonyms": [
+            "ring end"
+          ]
+        },
+        "second": {
+          "name": "copper key tooth end",
+          "description": "A copper shaft with two teeth, broken at the other end.",
+          "synonyms": [
+            "tooth end"
+          ]
+        },
+        "message": "The copper pieces hook together into a key."
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "UV torch",
+      "description": "A torch that gives off a violet light.",
+      "synonyms": [
+        "torch",
+        "flashlight",
+        "UV light",
+        "UV lamp"
+      ],
+      "article": "a",
+      "trace": "One patch has a faint shine.",
+      "reveal": "In the violet light, letters start to glow.",
+      "parts": {
+        "first": {
+          "name": "dead UV torch",
+          "description": "A torch marked UV. The battery is missing.",
+          "synonyms": [
+            "dead torch"
+          ],
+          "article": "a"
+        },
+        "second": {
+          "name": "battery",
+          "description": "A battery that is still full."
+        },
+        "message": "The battery clicks in. The torch gives off a violet light."
+      }
+    },
+    {
+      "name": "damp cloth",
+      "description": "A cloth soaked in cleaning fluid.",
+      "synonyms": [
+        "cloth",
+        "wet cloth"
+      ],
+      "trace": "A thick layer of grime covers it.",
+      "reveal": "You wipe the grime away.",
+      "parts": {
+        "first": {
+          "name": "dry cloth",
+          "description": "A clean, dry cloth."
+        },
+        "second": {
+          "name": "cleaning fluid",
+          "description": "A small bottle of cleaning fluid.",
+          "synonyms": [
+            "fluid",
+            "cleaner"
+          ]
+        },
+        "message": "You soak the cloth in cleaning fluid."
+      }
+    },
+    {
+      "name": "magnifying glass",
+      "description": "A strong magnifying glass.",
+      "synonyms": [
+        "magnifier",
+        "lens"
+      ],
+      "trace": "There are tiny scratches on it, too small to read.",
+      "reveal": "Through the glass, the scratches turn into words.",
+      "parts": {
+        "first": {
+          "name": "loose lens",
+          "description": "A round, polished lens."
+        },
+        "second": {
+          "name": "empty frame",
+          "description": "A round frame with a handle. The lens is missing.",
+          "synonyms": [
+            "frame"
+          ]
+        },
+        "message": "The lens snaps into the frame."
+      }
+    }
+  ],
+  "notes": [
+    {
+      "name": "torn note",
+      "description": "A torn piece of paper.",
+      "synonyms": [
+        "note"
+      ]
+    },
+    {
+      "name": "index card",
+      "description": "A small ruled card."
+    },
+    {
+      "name": "lab label",
+      "description": "A sticky label, peeled off something.",
+      "synonyms": [
+        "label"
+      ]
+    },
+    {
+      "name": "crumpled memo",
+      "description": "A memo that someone crumpled up.",
+      "synonyms": [
+        "memo"
+      ]
+    }
+  ],
+  "codedNotes": [
+    {
+      "name": "coded note",
+      "description": "A note in neat capitals that make no sense."
+    },
+    {
+      "name": "cipher slip",
+      "description": "A thin slip of paper with jumbled letters.",
+      "synonyms": [
+        "slip"
+      ]
+    }
+  ],
+  "clocks": [
+    {
+      "name": "wall clock",
+      "description": "A plain white clock."
+    },
+    {
+      "name": "alarm clock",
+      "description": "A clock with two bells on top."
+    },
+    {
+      "name": "lab timer",
+      "description": "A round timer with a clock face.",
+      "synonyms": [
+        "timer"
+      ]
+    },
+    {
+      "name": "pocket watch",
+      "description": "A silver watch on a chain."
+    },
+    {
+      "name": "station clock",
+      "description": "A big clock with black hands."
+    }
+  ],
+  "dials": [
+    {
+      "name": "element dial",
+      "description": "A round dial engraved with elements.",
+      "synonyms": [
+        "dial"
+      ]
+    },
+    {
+      "name": "valve selector",
+      "description": "A selector for different supply lines.",
+      "synonyms": [
+        "valve",
+        "selector"
+      ]
+    }
+  ],
+  "dialWords": [
+    "carbon",
+    "copper",
+    "helium",
+    "iodine",
+    "nickel",
+    "oxygen",
+    "silver",
+    "cobalt",
+    "sodium"
+  ],
+  "countables": [
+    "magnets",
+    "funnels",
+    "beakers",
+    "corks",
+    "clamps",
+    "test tubes"
+  ],
+  "terminal": {
+    "name": "security terminal",
+    "description": "A terminal with a thick glass screen.",
+    "synonyms": [
+      "terminal",
+      "screen",
+      "computer"
+    ]
+  },
+  "hatch": {
+    "name": "escape hatch",
+    "description": "A round hatch in the ceiling.",
+    "synonyms": [
+      "hatch",
+      "exit"
+    ]
+  },
+  "riddles": [
+    {
+      "question": "I speak without a mouth and answer only when you call. What am I?",
+      "answers": [
+        "echo"
+      ],
+      "hints": [
+        "You need a big empty space to meet it.",
+        "Shout in a canyon and it shouts back."
+      ]
+    },
+    {
+      "question": "I follow you all day but leave you in the dark. What am I?",
+      "answers": [
+        "shadow"
+      ],
+      "hints": [
+        "It is always attached to you.",
+        "You need light to have one, and it copies every move."
+      ]
+    },
+    {
+      "question": "I am full of holes, yet I hold water. What am I?",
+      "answers": [
+        "sponge"
+      ],
+      "hints": [
+        "You might find one next to a sink.",
+        "Squeeze it and the water comes out."
+      ]
+    },
+    {
+      "question": "The more I dry, the wetter I get. What am I?",
+      "answers": [
+        "towel"
+      ],
+      "hints": [
+        "You use it after a shower.",
+        "It hangs in the bathroom and dries you off."
+      ]
+    },
+    {
+      "question": "I get smaller every time I take a bath. What am I?",
+      "answers": [
+        "soap",
+        "bar of soap"
+      ],
+      "hints": [
+        "It helps to make things clean.",
+        "It is slippery and makes bubbles."
+      ]
+    },
+    {
+      "question": "I have cities without houses and rivers without water. What am I?",
+      "answers": [
+        "map"
+      ],
+      "hints": [
+        "Travellers like to have one.",
+        "It shows you where everything is, folded in your pocket."
+      ]
+    },
+    {
+      "question": "I have hands but I cannot clap. What am I?",
+      "answers": [
+        "clock",
+        "watch"
+      ],
+      "hints": [
+        "You look at its face many times a day.",
+        "Its hands go round and tell you the time."
+      ]
+    },
+    {
+      "question": "I am tall when I am young and short when I am old. What am I?",
+      "answers": [
+        "candle"
+      ],
+      "hints": [
+        "It does not like the wind.",
+        "It burns, and its wax melts away."
+      ]
+    }
+  ]
+}

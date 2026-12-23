@@ -1,0 +1,779 @@
+{
+  "id": "spaceship",
+  "name": "Drifting spaceship",
+  "rooms": [
+    {
+      "name": "The control room",
+      "description": "Dead screens surround an empty captain's chair.",
+      "synonyms": [
+        "bridge",
+        "command bridge"
+      ],
+      "door": {
+        "name": "blast door",
+        "description": "A thick door with yellow stripes."
+      },
+      "hiders": [
+        {
+          "name": "captain's chair",
+          "description": "A wide chair with worn armrests.",
+          "synonyms": [
+            "captains chair",
+            "chair"
+          ],
+          "place": "under the armrest"
+        },
+        {
+          "name": "headset",
+          "description": "A headset hanging from a hook.",
+          "synonyms": [
+            "head set"
+          ],
+          "place": "behind the hook"
+        }
+      ],
+      "containers": [
+        {
+          "name": "map drawer",
+          "description": "A flat drawer for star maps.",
+          "synonyms": [
+            "drawer"
+          ]
+        },
+        {
+          "name": "emergency box",
+          "description": "A red box on the wall.",
+          "synonyms": [
+            "red box"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "main screen",
+          "description": "A huge screen. It shows only darkness.",
+          "synonyms": [
+            "screen",
+            "big screen"
+          ]
+        },
+        {
+          "name": "viewport",
+          "description": "A curved window with a view of the stars.",
+          "synonyms": [
+            "window"
+          ]
+        },
+        {
+          "name": "console top",
+          "description": "The smooth top of the main console.",
+          "synonyms": [
+            "console"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "data shelf",
+        "description": "A shelf full of slots.",
+        "synonyms": [
+          "shelf"
+        ],
+        "things": "data chips"
+      },
+      "redHerrings": [
+        {
+          "name": "star chart",
+          "description": "A chart of a system nobody has named.",
+          "synonyms": [
+            "chart"
+          ]
+        },
+        {
+          "name": "joystick",
+          "description": "It moves, but nothing happens.",
+          "synonyms": [
+            "stick"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The crew cabin",
+      "description": "Four narrow bunks and the hum of the air system.",
+      "synonyms": [
+        "cabin",
+        "sleeping quarters"
+      ],
+      "door": {
+        "name": "cabin door",
+        "description": "A slim door that slides into the wall."
+      },
+      "hiders": [
+        {
+          "name": "bunk",
+          "description": "An unmade bunk.",
+          "synonyms": [
+            "bunk bed",
+            "bed"
+          ],
+          "place": "under the pillow"
+        },
+        {
+          "name": "space boots",
+          "description": "A pair of heavy boots.",
+          "synonyms": [
+            "boots"
+          ],
+          "place": "inside the left boot"
+        }
+      ],
+      "containers": [
+        {
+          "name": "footlocker",
+          "description": "A metal box at the end of a bunk.",
+          "synonyms": [
+            "foot locker"
+          ]
+        },
+        {
+          "name": "medicine cabinet",
+          "description": "A small white cabinet.",
+          "synonyms": [
+            "medical cabinet"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "locker door",
+          "description": "The flat door of an empty locker.",
+          "synonyms": [
+            "locker"
+          ]
+        },
+        {
+          "name": "ceiling panel",
+          "description": "A low panel above the bunks.",
+          "synonyms": [
+            "ceiling"
+          ]
+        },
+        {
+          "name": "fold-out table",
+          "description": "A thin table that folds out of the wall.",
+          "synonyms": [
+            "table",
+            "folding table"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "drinks shelf",
+        "description": "A shelf with a safety rail.",
+        "synonyms": [
+          "shelf"
+        ],
+        "things": "flasks"
+      },
+      "redHerrings": [
+        {
+          "name": "family photo",
+          "description": "Two children wave at the camera.",
+          "synonyms": [
+            "photo"
+          ]
+        },
+        {
+          "name": "guitar",
+          "description": "It is badly out of tune.",
+          "synonyms": [
+            "old guitar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The engine room",
+      "description": "Thick cables run to an engine that has gone quiet.",
+      "synonyms": [
+        "engine bay"
+      ],
+      "door": {
+        "name": "pressure door",
+        "description": "A round door with a heavy frame."
+      },
+      "hiders": [
+        {
+          "name": "cable bundle",
+          "description": "A thick bundle of cables.",
+          "synonyms": [
+            "cables",
+            "cable"
+          ],
+          "place": "between the cables"
+        },
+        {
+          "name": "cooling fan",
+          "description": "A large fan that has stopped.",
+          "synonyms": [
+            "fan"
+          ],
+          "place": "behind the blades"
+        }
+      ],
+      "containers": [
+        {
+          "name": "tool chest",
+          "description": "A red chest on wheels.",
+          "synonyms": [
+            "toolbox",
+            "tool box"
+          ]
+        },
+        {
+          "name": "coolant cabinet",
+          "description": "A blue cabinet marked with a snowflake.",
+          "synonyms": [
+            "coolant locker"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "engine casing",
+          "description": "The curved casing of the engine.",
+          "synonyms": [
+            "engine",
+            "casing"
+          ]
+        },
+        {
+          "name": "deck plate",
+          "description": "A steel plate in the floor.",
+          "synonyms": [
+            "plate",
+            "floor"
+          ]
+        },
+        {
+          "name": "status board",
+          "description": "A board where the crew left messages.",
+          "synonyms": [
+            "board"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "fuel rack",
+        "description": "A rack with thick clamps.",
+        "synonyms": [
+          "rack",
+          "shelf"
+        ],
+        "things": "fuel cells"
+      },
+      "redHerrings": [
+        {
+          "name": "warning light",
+          "description": "It blinks slowly, then stops.",
+          "synonyms": [
+            "lamp",
+            "light"
+          ]
+        },
+        {
+          "name": "repair robot",
+          "description": "A small robot. It has no power.",
+          "synonyms": [
+            "robot"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The greenhouse",
+      "description": "Rows of plants glow under violet lamps.",
+      "synonyms": [
+        "garden",
+        "hydroponics"
+      ],
+      "door": {
+        "name": "glass door",
+        "description": "A misty glass door."
+      },
+      "hiders": [
+        {
+          "name": "fern",
+          "description": "A fern that has outgrown its pot.",
+          "synonyms": [
+            "large fern"
+          ],
+          "place": "between the leaves"
+        },
+        {
+          "name": "compost bin",
+          "description": "A bin with a warm, earthy smell.",
+          "synonyms": [
+            "compost"
+          ],
+          "place": "under the lid"
+        }
+      ],
+      "containers": [
+        {
+          "name": "seed vault",
+          "description": "A small vault for rare seeds.",
+          "synonyms": [
+            "vault"
+          ]
+        },
+        {
+          "name": "tool locker",
+          "description": "A green locker for garden tools.",
+          "synonyms": [
+            "garden locker"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "glass wall",
+          "description": "A tall wall of glass.",
+          "synonyms": [
+            "wall"
+          ]
+        },
+        {
+          "name": "planting table",
+          "description": "A long steel table covered in soil.",
+          "synonyms": [
+            "table"
+          ]
+        },
+        {
+          "name": "water tank",
+          "description": "The smooth side of a large tank.",
+          "synonyms": [
+            "tank"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "seed shelf",
+        "description": "A shelf below a warm lamp.",
+        "synonyms": [
+          "shelf"
+        ],
+        "things": "seed pots"
+      },
+      "redHerrings": [
+        {
+          "name": "garden gnome",
+          "description": "It wears a tiny space helmet.",
+          "synonyms": [
+            "gnome"
+          ]
+        },
+        {
+          "name": "watering can",
+          "description": "It is bone dry.",
+          "synonyms": [
+            "can"
+          ]
+        }
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "blue keycard",
+      "description": "A blue card with a chip.",
+      "synonyms": [
+        "keycard",
+        "card",
+        "key card"
+      ],
+      "parts": {
+        "first": {
+          "name": "blank blue card",
+          "description": "A blue card with an empty socket.",
+          "synonyms": [
+            "blank card"
+          ]
+        },
+        "second": {
+          "name": "card chip",
+          "description": "A tiny golden chip.",
+          "synonyms": [
+            "chip"
+          ]
+        },
+        "message": "The chip clicks into the blue card."
+      }
+    },
+    {
+      "name": "captain's key",
+      "description": "A key with a golden star.",
+      "synonyms": [
+        "captains key",
+        "key"
+      ],
+      "parts": {
+        "first": {
+          "name": "golden star",
+          "description": "A star-shaped handle with a slot.",
+          "synonyms": [
+            "star"
+          ]
+        },
+        "second": {
+          "name": "notched rod",
+          "description": "A metal rod with notches.",
+          "synonyms": [
+            "rod"
+          ]
+        },
+        "message": "The rod slides into the star. You have the captain's key."
+      }
+    },
+    {
+      "name": "magnetic key",
+      "description": "A black key that sticks to metal.",
+      "synonyms": [
+        "key",
+        "magnet key"
+      ],
+      "parts": {
+        "first": {
+          "name": "black grip",
+          "description": "A black grip with a hollow end.",
+          "synonyms": [
+            "grip"
+          ]
+        },
+        "second": {
+          "name": "magnet tip",
+          "description": "A strong magnet on a short pin.",
+          "synonyms": [
+            "tip"
+          ]
+        },
+        "message": "The magnet snaps into the grip. You have a magnetic key."
+      }
+    },
+    {
+      "name": "override key",
+      "description": "A red key for emergencies.",
+      "synonyms": [
+        "key"
+      ],
+      "parts": {
+        "first": {
+          "name": "red key head",
+          "description": "The red head of a key.",
+          "synonyms": [
+            "key head"
+          ]
+        },
+        "second": {
+          "name": "red key stem",
+          "description": "The red stem of a key.",
+          "synonyms": [
+            "key stem"
+          ]
+        },
+        "message": "The red pieces lock together. You have an override key."
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "scanner",
+      "description": "A scanner that hums softly.",
+      "synonyms": [
+        "hand scanner"
+      ],
+      "trace": "There is a faint static charge around it.",
+      "reveal": "The scanner beeps and picks up hidden text.",
+      "parts": {
+        "first": {
+          "name": "silent scanner",
+          "description": "A scanner without power."
+        },
+        "second": {
+          "name": "power cell",
+          "description": "A small power cell, fully charged.",
+          "synonyms": [
+            "cell"
+          ]
+        },
+        "message": "The power cell slides in. The scanner starts to hum."
+      }
+    },
+    {
+      "name": "heat lamp",
+      "description": "A lamp that gives off a warm red glow.",
+      "trace": "A thin sheet of ice covers it.",
+      "reveal": "The ice melts and runs off.",
+      "parts": {
+        "first": {
+          "name": "lamp housing",
+          "description": "A lamp without a bulb.",
+          "synonyms": [
+            "housing"
+          ]
+        },
+        "second": {
+          "name": "red bulb",
+          "description": "A thick red bulb.",
+          "synonyms": [
+            "bulb"
+          ]
+        },
+        "message": "The bulb screws into the housing and starts to glow."
+      }
+    },
+    {
+      "name": "polarising filter",
+      "description": "A dark filter in a round frame.",
+      "synonyms": [
+        "filter",
+        "polarizing filter"
+      ],
+      "trace": "It has an odd shimmer, as if something is printed on it.",
+      "reveal": "Through the filter, the shimmer turns into words.",
+      "parts": {
+        "first": {
+          "name": "filter film",
+          "description": "A sheet of dark film.",
+          "synonyms": [
+            "film"
+          ]
+        },
+        "second": {
+          "name": "filter ring",
+          "description": "A round frame without glass.",
+          "synonyms": [
+            "ring"
+          ]
+        },
+        "message": "You stretch the film over the ring."
+      }
+    }
+  ],
+  "notes": [
+    {
+      "name": "printed log",
+      "description": "A strip of printer paper.",
+      "synonyms": [
+        "log"
+      ]
+    },
+    {
+      "name": "sticky note",
+      "description": "A yellow sticky note.",
+      "synonyms": [
+        "note"
+      ]
+    },
+    {
+      "name": "mission patch",
+      "description": "A cloth patch with writing on the back.",
+      "synonyms": [
+        "patch"
+      ]
+    },
+    {
+      "name": "ration label",
+      "description": "A label from a food pack.",
+      "synonyms": [
+        "label"
+      ]
+    }
+  ],
+  "codedNotes": [
+    {
+      "name": "garbled transmission",
+      "description": "A printout of a radio message. The letters are jumbled.",
+      "synonyms": [
+        "transmission"
+      ]
+    },
+    {
+      "name": "scrambled memo",
+      "description": "A memo in capitals that make no sense.",
+      "synonyms": [
+        "memo"
+      ]
+    }
+  ],
+  "clocks": [
+    {
+      "name": "ship clock",
+      "description": "The main clock of the ship."
+    },
+    {
+      "name": "orbit clock",
+      "description": "A clock with a small moon on it."
+    },
+    {
+      "name": "mission timer",
+      "description": "A round timer with a clock face.",
+      "synonyms": [
+        "timer"
+      ]
+    },
+    {
+      "name": "wrist watch",
+      "description": "A scratched watch with a wide strap.",
+      "synonyms": [
+        "watch",
+        "wristwatch"
+      ]
+    },
+    {
+      "name": "brass chronometer",
+      "description": "An antique that someone brought from home.",
+      "synonyms": [
+        "chronometer"
+      ]
+    }
+  ],
+  "dials": [
+    {
+      "name": "destination dial",
+      "description": "A dial engraved with places among the stars.",
+      "synonyms": [
+        "dial"
+      ]
+    },
+    {
+      "name": "signal tuner",
+      "description": "A tuner for signals from far away.",
+      "synonyms": [
+        "tuner"
+      ]
+    }
+  ],
+  "dialWords": [
+    "earth",
+    "venus",
+    "pluto",
+    "titan",
+    "ceres",
+    "orion",
+    "comet"
+  ],
+  "countables": [
+    "bolts",
+    "stickers",
+    "helmets",
+    "oxygen masks",
+    "food packs",
+    "wrenches"
+  ],
+  "terminal": {
+    "name": "ship computer",
+    "description": "A computer built into the wall.",
+    "synonyms": [
+      "computer",
+      "terminal"
+    ]
+  },
+  "hatch": {
+    "name": "escape pod",
+    "description": "A small pod with room for one.",
+    "synonyms": [
+      "pod",
+      "exit"
+    ]
+  },
+  "riddles": [
+    {
+      "question": "I fill a whole room but take up no space. What am I?",
+      "answers": [
+        "light"
+      ],
+      "hints": [
+        "You notice it most when it is missing.",
+        "You turn it on with a switch."
+      ]
+    },
+    {
+      "question": "I fly without wings and I cry without eyes. What am I?",
+      "answers": [
+        "cloud"
+      ],
+      "hints": [
+        "You see it when you look up.",
+        "It is white or grey and brings rain."
+      ]
+    },
+    {
+      "question": "Feed me and I live. Give me a drink and I die. What am I?",
+      "answers": [
+        "fire",
+        "flame"
+      ],
+      "hints": [
+        "It is warm and dangerous.",
+        "It eats wood, and water puts it out."
+      ]
+    },
+    {
+      "question": "I am always on my way but I never arrive. What am I?",
+      "answers": [
+        "tomorrow"
+      ],
+      "hints": [
+        "It has to do with time.",
+        "When you wake up it is called today."
+      ]
+    },
+    {
+      "question": "You can only keep me after you give me away. What am I?",
+      "answers": [
+        "promise",
+        "word",
+        "your word"
+      ],
+      "hints": [
+        "Friends trust each other with it.",
+        "You say it, and then you must not break it."
+      ]
+    },
+    {
+      "question": "I have a bed but I never sleep, and a mouth but I never eat. What am I?",
+      "answers": [
+        "river",
+        "stream"
+      ],
+      "hints": [
+        "It never stops moving.",
+        "It flows to the sea."
+      ]
+    },
+    {
+      "question": "I can be cracked, made, told and played. What am I?",
+      "answers": [
+        "joke"
+      ],
+      "hints": [
+        "It works best with friends.",
+        "If it is good, people laugh."
+      ]
+    },
+    {
+      "question": "I hold one moment still for ever. What am I?",
+      "answers": [
+        "photo",
+        "photograph",
+        "picture"
+      ],
+      "hints": [
+        "People keep them in albums.",
+        "You make one with a camera."
+      ]
+    }
+  ]
+}

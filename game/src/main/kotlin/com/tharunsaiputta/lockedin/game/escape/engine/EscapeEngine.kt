@@ -52,8 +52,10 @@ class EscapeEngine(val game: EscapeGame) {
         requireInProgress()
         requireText(target, "Say what to inspect.")
 
-        visibleItems.find(target)?.let { return ItemDetail(it.name, it.description, emptyList()) }
-        carriedItems.find(target)?.let { return ItemDetail(it.name, it.description, emptyList()) }
+        (visibleItems.find(target) ?: carriedItems.find(target))?.let { item ->
+            state = state.withFlag(Flags.inspected(item.id))
+            return ItemDetail(item.name, item.description, emptyList())
+        }
         val found = room.objects.find(target) ?: throw notHere(target)
 
         val before = state
@@ -201,6 +203,7 @@ class EscapeEngine(val game: EscapeGame) {
 
     fun answerRiddle(answer: String): ActionResult = act {
         if (!isFinale) throw GameError.NotAllowed("There is no riddle to answer in this room.")
+        if (!isRiddleAvailable(state)) throw GameError.NotAllowed(game.riddle.unavailableMessage)
         if (Flags.RIDDLE_SOLVED in state.flags) throw GameError.NotAllowed("The riddle is already solved.")
         requireText(answer, "Give an answer to the riddle.")
 
@@ -282,10 +285,15 @@ class EscapeEngine(val game: EscapeGame) {
                 add(EscapeAction.OPEN_DOOR)
             }
             if (game.rooms.any { Flags.doorOpened(it.id) in state.flags }) add(EscapeAction.MOVE_TO)
-            if (room.id == game.rooms.last().id && !riddleSolved) add(EscapeAction.ANSWER_RIDDLE)
+            if (room.id == game.rooms.last().id && isRiddleAvailable(state) && !riddleSolved) {
+                add(EscapeAction.ANSWER_RIDDLE)
+            }
             if (riddleSolved) add(EscapeAction.ESCAPE)
         }
     }
+
+    private fun isRiddleAvailable(state: EscapeState): Boolean =
+        game.riddle.availableWhen?.let { it in state.flags } ?: true
 
     private fun viewOf(room: Room): RoomView {
         val index = game.rooms.indexOf(room)

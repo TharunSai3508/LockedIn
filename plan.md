@@ -82,6 +82,7 @@ Keeping the demo diff additive keeps merges from `main` painless.
 | Hilt | **2.61** |
 | Compose BOM | **2026.09.00** (2026.11+ needs SDK Platform 37.1) |
 | AppFunctions | `androidx.appfunctions:appfunctions:1.0.0` + `ksp("androidx.appfunctions:appfunctions-compiler:1.0.0")`; `appfunctions-testing:1.0.0` for tests. 1.1.0 alphas only if adopted in M6 (`@AppFunctionBehaviorHints`, input-required exception). |
+| JSON | `kotlinx.serialization` 1.12.0 (pure Kotlin, used by `:game` for venues) |
 | Java target | 17 |
 | Gradle JDK | **21**, JetBrains Runtime, the one Android Studio bundles (vendor and version pinned in `gradle/gradle-daemon-jvm.properties`) |
 | Device (`main`) | Android 16+ phone (preferred) or emulator; API 36.0 is enough |
@@ -97,12 +98,13 @@ No Firebase, no API keys, no model SDK anywhere.
 ```
 ── on main ───────────────────────────────────────────────
 game/              (:game, pure Kotlin) rng/ escape/{model,venue,modules,gen,solve,engine}  case/{model,venue,gen,solve,engine}
+  resources/       venues/escape/*.json  venues/case/*.json (here, not in :app assets, so tests and app read the same files)
+  src/tools/       printRoom (developer tool, never in the app)
 core/              (:core) AgentLabelProvider, GameControl, RunExporter, TraceEvent, IncomingCallLog API, HomeExtra
 app/               (:app)
   session/         GameSessionRepository, FunctionGate, IncomingCallLog impl, ConfirmationGate, RunHistory (Jetpack Room DB)
   appfunctions/    GameAppFunctionService (the only AppFunction service, both games), dto/
   ui/              home/ watch/ race/ tools/ coldcase/ results/ history/ theme/
-  assets/          venues/escape/*.json  venues/case/*.json  curated/*.json
 docs/design/       screenshots + artboard sources of the approved screens
 scripts/check_main_clean.sh
 README.md          (build, run, manual verification with the AppFunctions testing agent)
@@ -111,11 +113,11 @@ README.md          (build, run, manual verification with the AppFunctions testin
 demo-hooks/        Gradle module (debugImplementation only)
   BridgeReceiver, StatusProvider, BridgeAgentLabelProvider, ConnectScreen, HomeExtras impl
 bridge/            lockedin_bridge/{adb.py, mcp_server.py, cli.py, bench.py, replay.py}, tests/fixtures/
-scripts/           adb_playthrough.sh, print_room.kts
+scripts/           adb_playthrough.sh
 DEMO.md
 ```
 
-`scripts/print_room.kts` (readable walkthrough of a seed) is useful on both branches; put it on `main` if it has no adb dependency.
+`./gradlew :game:printRoom --args="4F2A lab medium"` prints a readable walkthrough of a seed. It lives on `main`.
 
 ---
 
@@ -125,7 +127,9 @@ DEMO.md
 - **Venue skin** (JSON): nouns and look, not the puzzle. Room names, object slots by kind (`hider`, `container`, `surface`, `shelf`, `device`, `door`), synonyms, flavour lines, item noun variants, riddle pool, red-herring props.
 - **Puzzle module** (Kotlin): reusable template with declared inputs and outputs.
 - **Generator**: picks modules for a seed and difficulty, wires outputs to inputs, places them in venue slots, randomises values, adds red herrings.
-- **Solver**: proves the room is solvable with only the public actions, within a step bound, with no shortcut. Failing seeds regenerate deterministically.
+- **Solver**: proves the room is solvable with only the public actions, with no shortcut. It works backwards from the exit, so it needs no step bound. Failing seeds regenerate deterministically. It only uses codes, settings and answers the player has clues for. A lucky guess still works in the game and isn't counted as a shortcut.
+- **Riddle terminal**: in generated rooms it stays switched off until the last lock is solved, so the riddle can't be answered early. The classic lab has no such switch.
+- **One keypad per room**, because `enterCode` doesn't say which one. Each room has exactly one lock puzzle (code, levers or dial); the other puzzles lead to its clue.
 
 ### 3.2 Module library (v1: at least 10)
 
@@ -136,7 +140,7 @@ DEMO.md
 | ColourOrderCode | read order rule + `inspect(shelf)` → `enterCode` | door flag | colours, digits, rule |
 | ClockSumCode | inspect clocks, sum the hours | code | number of clocks, times |
 | CountingCode | count props in descriptions | code | props, counts |
-| CaesarNote | decode a note with a shift found elsewhere | knowledge | word, shift, shift location |
+| CaesarNote | decode a note with a shift found elsewhere; the word is the setting for a dial | knowledge | word, shift, shift location |
 | Revealer | `useItem(tool, surface)` → hidden text | knowledge | tool, surface |
 | CombineItems | `combineItems(a, b)` → working tool | item | pair |
 | LeverSequence | `operate(lever, value)` ×N per a diagram | flag | count 2–4, positions |
@@ -151,7 +155,9 @@ DEMO.md
 5. Randomise values; render text through `TextTemplates` (2–3 phrasings each).
 6. Add red herrings.
 7. Build a 3-level hint ladder per module.
-8. Run `EscapeSolver`. Reject if unsolvable, if the shortest solution is < 60% of the chain, or if a code is derivable without its clue. Keep the solver fast: search over **tokens and module steps** (items held, flags, knowledge, current room), not over every free-text argument; each module supplies its own solving action(s). A plain action-level BFS will blow up on hard rooms.
+8. Run `EscapeSolver`. Reject if unsolvable, if the shortest solution skips any puzzle, or if a code is derivable without its clue. Keep the solver fast: it works **backwards from the exit** over what each step needs (items held, flags, knowledge, current room), then puts the steps in order. A plain action-level BFS would blow up on hard rooms.
+
+Module counts include the final riddle.
 
 | Difficulty | Rooms | Modules | Red herrings |
 |---|---|---|---|
@@ -163,7 +169,7 @@ DEMO.md
 - Seed shown as 4 hex chars (`#4F2A`). Home: Easy/Medium/Hard + shuffle; long-press the seed to type one.
 - Race mode: one seed for both players.
 - `RunHistory` stores every run with the agent label; History shows win rate per agent label and difficulty.
-- Curated seed `classic_lab` (painting → key → drawer → UV torch → rainbow → 7419 → vault riddle) stays fixed for rehearsals.
+- Curated game `classic_lab` (painting → key → drawer → UV torch → rainbow → 7419 → vault riddle) stays fixed for rehearsals.
 
 ### 3.5 Scoring
 Start 100.
@@ -211,7 +217,7 @@ Start 100.
 | `askForHint(): Hint` | enabled | costs points |
 | `openDoor(): ActionResult` | **disabled** | enabled when the current room's lock is solved; re-gated per room |
 | `moveTo(room: String): RoomView` | **disabled** | enabled after the first door opens |
-| `answerRiddle(answer: String): ActionResult` | **disabled** | enabled in the finale room; unlimited attempts |
+| `answerRiddle(answer: String): ActionResult` | **disabled** | enabled in the finale room once the terminal is on; unlimited attempts |
 | `escape(): GameSummary` | **disabled** | enabled when the riddle is solved; one-time, held for confirmation |
 
 `ActionResult` = `{ message, stateChanged, newlyUnlockedTools, newlyLockedTools, score }`.
@@ -354,7 +360,7 @@ Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" lin
 - ✅ JVM tests for the classic lab: happy path, wrong code length, unknown object, wrong item, riddle synonyms, scoring, reset.
 
 **M2 — escape generator + solver**
-- ✅ 1,000 seeds per venue × difficulty generate, pass the solver, no shortcuts, < 200 ms each. Same seed ⇒ identical game; ≥ 95% distinct chains. `print_room.kts` prints walkthroughs.
+- ✅ 1,000 seeds per venue × difficulty generate, pass the solver, no shortcuts, < 200 ms each. Same seed ⇒ identical game; ≥ 95% distinct games (puzzles, codes, items and placement together; Easy has too few puzzle orders to count those alone). `:game:printRoom` prints walkthroughs.
 
 **M3 — AppFunctions layer**
 - **First delete the `ping` service** (`app/src/debug`), before adding any game function, so there is never more than one service.
@@ -482,6 +488,8 @@ Takeaway: build the functions once; who may call them is Android's policy, not y
 - Gradle runs on Android Studio's JDK 21 (2026-12-22).
 - API 36.0 devices are fine for `main`; the demo branch needs API 36.1+ and uses an API 37 emulator (2026-12-22).
 - **Two branches**: `main` stays clean and shareable for Google validation; all adb/bridge/demo code lives on `demo/adb-bridge`, merged one way from `main` (2026-12-10).
+
+- M2: riddle terminal switched off until the last lock is solved; venues in `:game` resources, read with `kotlinx.serialization`; `printRoom` is a Gradle task (2026-12-23).
 
 ## 12. References (check before coding)
 

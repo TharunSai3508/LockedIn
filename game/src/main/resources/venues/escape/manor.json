@@ -1,0 +1,764 @@
+{
+  "id": "manor",
+  "name": "Haunted manor",
+  "rooms": [
+    {
+      "name": "The library",
+      "description": "A silent library that smells of old paper.",
+      "door": {
+        "name": "oak door",
+        "description": "A carved oak door.",
+        "synonyms": [
+          "wooden door"
+        ]
+      },
+      "hiders": [
+        {
+          "name": "bust",
+          "description": "The marble head of a stern old man.",
+          "synonyms": [
+            "statue",
+            "marble bust"
+          ],
+          "place": "behind it"
+        },
+        {
+          "name": "reading chair",
+          "description": "A deep leather chair.",
+          "synonyms": [
+            "chair",
+            "armchair"
+          ],
+          "place": "under the cushion"
+        }
+      ],
+      "containers": [
+        {
+          "name": "writing box",
+          "description": "A flat wooden box for letters.",
+          "synonyms": [
+            "box"
+          ]
+        },
+        {
+          "name": "display case",
+          "description": "A glass case with a brass lock.",
+          "synonyms": [
+            "glass case"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "mirror",
+          "description": "A tall mirror with a gilded frame.",
+          "synonyms": [
+            "tall mirror"
+          ]
+        },
+        {
+          "name": "window seat",
+          "description": "A broad wooden seat below the window.",
+          "synonyms": [
+            "seat"
+          ]
+        },
+        {
+          "name": "globe",
+          "description": "A large globe on a stand.",
+          "synonyms": [
+            "old globe"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "bookcase",
+        "description": "A bookcase that reaches the ceiling.",
+        "synonyms": [
+          "book case",
+          "shelf",
+          "books"
+        ],
+        "things": "books"
+      },
+      "redHerrings": [
+        {
+          "name": "stuffed owl",
+          "description": "Its glass eyes seem to follow you.",
+          "synonyms": [
+            "owl"
+          ]
+        },
+        {
+          "name": "fireplace",
+          "description": "A cold fireplace, swept clean.",
+          "synonyms": [
+            "hearth"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The dining room",
+      "description": "A long table is set for guests who never came.",
+      "door": {
+        "name": "double doors",
+        "description": "A pair of tall doors.",
+        "synonyms": [
+          "double door"
+        ]
+      },
+      "hiders": [
+        {
+          "name": "silver tureen",
+          "description": "A large bowl with a lid.",
+          "synonyms": [
+            "tureen",
+            "soup bowl"
+          ],
+          "place": "under the lid"
+        },
+        {
+          "name": "curtains",
+          "description": "Heavy velvet curtains.",
+          "synonyms": [
+            "curtain",
+            "drapes"
+          ],
+          "place": "in the folds"
+        }
+      ],
+      "containers": [
+        {
+          "name": "sideboard",
+          "description": "A dark sideboard with carved doors.",
+          "synonyms": [
+            "side board"
+          ]
+        },
+        {
+          "name": "cutlery chest",
+          "description": "A small chest for silver cutlery.",
+          "synonyms": [
+            "chest",
+            "cutlery box"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "table top",
+          "description": "The polished top of the long table.",
+          "synonyms": [
+            "table",
+            "dining table"
+          ]
+        },
+        {
+          "name": "serving tray",
+          "description": "A large silver tray.",
+          "synonyms": [
+            "tray"
+          ]
+        },
+        {
+          "name": "wood panel",
+          "description": "A dark panel in the wall.",
+          "synonyms": [
+            "panel",
+            "panelling"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "plate rack",
+        "description": "A rack for the best china.",
+        "synonyms": [
+          "rack",
+          "shelf"
+        ],
+        "things": "plates"
+      },
+      "redHerrings": [
+        {
+          "name": "portrait",
+          "description": "A family in black. Nobody is smiling.",
+          "synonyms": [
+            "family portrait"
+          ]
+        },
+        {
+          "name": "dinner gong",
+          "description": "It gives a deep, sad note.",
+          "synonyms": [
+            "gong"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The wine cellar",
+      "description": "A cold cellar with a low, arched ceiling.",
+      "synonyms": [
+        "cellar"
+      ],
+      "door": {
+        "name": "iron gate",
+        "description": "A gate of rusty iron bars.",
+        "synonyms": [
+          "gate"
+        ]
+      },
+      "hiders": [
+        {
+          "name": "barrel",
+          "description": "A wide barrel that has long been empty.",
+          "synonyms": [
+            "cask"
+          ],
+          "place": "inside it"
+        },
+        {
+          "name": "loose brick",
+          "description": "One brick in the wall sticks out.",
+          "synonyms": [
+            "brick"
+          ],
+          "place": "behind it"
+        }
+      ],
+      "containers": [
+        {
+          "name": "iron strongbox",
+          "description": "A squat box with thick iron walls.",
+          "synonyms": [
+            "strongbox",
+            "strong box"
+          ]
+        },
+        {
+          "name": "vintage crate",
+          "description": "A crate with a heavy lid.",
+          "synonyms": [
+            "crate"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "stone wall",
+          "description": "A damp wall of rough stone.",
+          "synonyms": [
+            "wall"
+          ]
+        },
+        {
+          "name": "tasting table",
+          "description": "A small round table with wine stains.",
+          "synonyms": [
+            "table"
+          ]
+        },
+        {
+          "name": "slate board",
+          "description": "A slate where someone kept a list of wines.",
+          "synonyms": [
+            "slate",
+            "board"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "wine rack",
+        "description": "A dusty rack.",
+        "synonyms": [
+          "rack",
+          "shelf"
+        ],
+        "things": "bottles"
+      },
+      "redHerrings": [
+        {
+          "name": "cobweb",
+          "description": "The spider has moved out.",
+          "synonyms": [
+            "web",
+            "spider web"
+          ]
+        },
+        {
+          "name": "candlestick",
+          "description": "A brass candlestick with a stub of wax.",
+          "synonyms": [
+            "candle holder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The music room",
+      "description": "Sheet music lies scattered around a silent room.",
+      "door": {
+        "name": "painted door",
+        "description": "A white door painted with faded roses."
+      },
+      "hiders": [
+        {
+          "name": "piano stool",
+          "description": "A round stool with a lift-up seat.",
+          "synonyms": [
+            "stool"
+          ],
+          "place": "under the seat"
+        },
+        {
+          "name": "harp",
+          "description": "A golden harp with broken strings.",
+          "synonyms": [
+            "golden harp"
+          ],
+          "place": "between the strings"
+        }
+      ],
+      "containers": [
+        {
+          "name": "violin case",
+          "description": "A black case shaped like a violin.",
+          "synonyms": [
+            "case"
+          ]
+        },
+        {
+          "name": "music cabinet",
+          "description": "A slim cabinet for sheet music.",
+          "synonyms": [
+            "cabinet"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "name": "piano lid",
+          "description": "The black lid of a grand piano.",
+          "synonyms": [
+            "piano"
+          ]
+        },
+        {
+          "name": "music stand",
+          "description": "A brass stand with a flat plate.",
+          "synonyms": [
+            "stand"
+          ]
+        },
+        {
+          "name": "dance floor",
+          "description": "A floor of worn parquet.",
+          "synonyms": [
+            "floor",
+            "parquet"
+          ]
+        }
+      ],
+      "shelf": {
+        "name": "trophy shelf",
+        "description": "A shelf that sags in the middle.",
+        "synonyms": [
+          "shelf"
+        ],
+        "things": "trophies"
+      },
+      "redHerrings": [
+        {
+          "name": "metronome",
+          "description": "It ticks twice and stops."
+        },
+        {
+          "name": "opera poster",
+          "description": "A poster for an opera that closed long ago.",
+          "synonyms": [
+            "poster"
+          ]
+        }
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "rusty key",
+      "description": "A key covered in rust.",
+      "synonyms": [
+        "key"
+      ],
+      "parts": {
+        "first": {
+          "name": "rusty key bow",
+          "description": "The rusty handle of a key. The rest has snapped off.",
+          "synonyms": [
+            "bow"
+          ]
+        },
+        "second": {
+          "name": "rusty key blade",
+          "description": "The rusty teeth of a key, without a handle.",
+          "synonyms": [
+            "blade"
+          ]
+        },
+        "message": "The rusty halves grind together and hold."
+      }
+    },
+    {
+      "name": "silver key",
+      "description": "A slender silver key.",
+      "synonyms": [
+        "key"
+      ],
+      "parts": {
+        "first": {
+          "name": "silver key handle",
+          "description": "A silver handle shaped like a leaf.",
+          "synonyms": [
+            "handle"
+          ]
+        },
+        "second": {
+          "name": "silver key shaft",
+          "description": "A thin silver shaft with teeth.",
+          "synonyms": [
+            "shaft"
+          ]
+        },
+        "message": "The shaft screws into the handle. You have a silver key."
+      }
+    },
+    {
+      "name": "iron key",
+      "description": "A long iron key.",
+      "synonyms": [
+        "key"
+      ],
+      "parts": {
+        "first": {
+          "name": "iron ring",
+          "description": "An iron ring with a broken stem.",
+          "synonyms": [
+            "ring"
+          ]
+        },
+        "second": {
+          "name": "iron stem",
+          "description": "An iron stem with square teeth.",
+          "synonyms": [
+            "stem"
+          ]
+        },
+        "message": "The stem hooks into the ring. You have an iron key."
+      }
+    },
+    {
+      "name": "skeleton key",
+      "description": "A key with a tiny skull on it.",
+      "synonyms": [
+        "key",
+        "bone key"
+      ],
+      "parts": {
+        "first": {
+          "name": "tiny skull",
+          "description": "A metal skull with a hole at the bottom.",
+          "synonyms": [
+            "skull"
+          ]
+        },
+        "second": {
+          "name": "bone-white shaft",
+          "description": "A white metal shaft with teeth.",
+          "synonyms": [
+            "white shaft"
+          ]
+        },
+        "message": "The shaft clicks into the skull. You have a skeleton key."
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "lit candle",
+      "description": "A candle with a steady flame.",
+      "synonyms": [
+        "candle"
+      ],
+      "trace": "It smells faintly of lemon juice.",
+      "reveal": "The heat turns invisible ink brown.",
+      "parts": {
+        "first": {
+          "name": "unlit candle",
+          "description": "A fresh candle."
+        },
+        "second": {
+          "name": "matchbox",
+          "description": "A box with one match left.",
+          "synonyms": [
+            "matches",
+            "box of matches"
+          ]
+        },
+        "message": "You strike the last match and light the candle."
+      }
+    },
+    {
+      "name": "feather duster",
+      "description": "A duster with long grey feathers.",
+      "synonyms": [
+        "duster"
+      ],
+      "trace": "It lies under a thick layer of dust.",
+      "reveal": "The dust flies off in a cloud.",
+      "parts": {
+        "first": {
+          "name": "bunch of feathers",
+          "description": "Long grey feathers, tied with string.",
+          "synonyms": [
+            "feathers"
+          ]
+        },
+        "second": {
+          "name": "duster handle",
+          "description": "A turned wooden handle with a clip.",
+          "synonyms": [
+            "handle"
+          ]
+        },
+        "message": "The feathers fit into the clip."
+      }
+    },
+    {
+      "name": "reading glass",
+      "description": "A strong lens on an ivory handle.",
+      "synonyms": [
+        "magnifying glass",
+        "magnifier"
+      ],
+      "trace": "Tiny engravings run along the edge, too small to read.",
+      "reveal": "Through the lens, the engravings turn into words.",
+      "parts": {
+        "first": {
+          "name": "ivory handle",
+          "description": "A handle with an empty ring at the end."
+        },
+        "second": {
+          "name": "round lens",
+          "description": "A thick, round lens.",
+          "synonyms": [
+            "lens"
+          ]
+        },
+        "message": "The lens fits into the ring."
+      }
+    }
+  ],
+  "notes": [
+    {
+      "name": "folded letter",
+      "description": "A letter folded many times.",
+      "synonyms": [
+        "letter"
+      ]
+    },
+    {
+      "name": "calling card",
+      "description": "A card with a black border."
+    },
+    {
+      "name": "diary page",
+      "description": "A page torn from a diary.",
+      "synonyms": [
+        "page"
+      ]
+    },
+    {
+      "name": "old receipt",
+      "description": "A receipt from a shop that no longer exists.",
+      "synonyms": [
+        "receipt"
+      ]
+    }
+  ],
+  "codedNotes": [
+    {
+      "name": "sealed message",
+      "description": "A message in capitals that make no sense.",
+      "synonyms": [
+        "message"
+      ]
+    },
+    {
+      "name": "strange verse",
+      "description": "A single line of jumbled letters.",
+      "synonyms": [
+        "verse"
+      ]
+    }
+  ],
+  "clocks": [
+    {
+      "name": "grandfather clock",
+      "description": "A clock as tall as a man."
+    },
+    {
+      "name": "mantel clock",
+      "description": "A small clock of black marble."
+    },
+    {
+      "name": "cuckoo clock",
+      "description": "The cuckoo is stuck halfway out.",
+      "synonyms": [
+        "cuckoo"
+      ]
+    },
+    {
+      "name": "carriage clock",
+      "description": "A brass clock with a handle."
+    },
+    {
+      "name": "skeleton clock",
+      "description": "A clock with all its wheels on show."
+    }
+  ],
+  "dials": [
+    {
+      "name": "beast dial",
+      "description": "A brass dial engraved with animals.",
+      "synonyms": [
+        "dial"
+      ]
+    },
+    {
+      "name": "crest wheel",
+      "description": "A family crest with a turning wheel of animals.",
+      "synonyms": [
+        "crest",
+        "wheel"
+      ]
+    }
+  ],
+  "dialWords": [
+    "raven",
+    "eagle",
+    "heron",
+    "otter",
+    "horse",
+    "tiger",
+    "snake",
+    "hyena"
+  ],
+  "countables": [
+    "candles",
+    "masks",
+    "coins",
+    "buttons",
+    "roses",
+    "spoons"
+  ],
+  "terminal": {
+    "name": "speaking mirror",
+    "description": "An oval mirror with a face in the frame.",
+    "synonyms": [
+      "magic mirror"
+    ]
+  },
+  "hatch": {
+    "name": "secret passage",
+    "description": "A narrow passage behind an iron grille.",
+    "synonyms": [
+      "passage",
+      "exit"
+    ]
+  },
+  "riddles": [
+    {
+      "question": "Say my name and I am gone. What am I?",
+      "answers": [
+        "silence"
+      ],
+      "hints": [
+        "A library is full of it.",
+        "You break it by making any sound."
+      ]
+    },
+    {
+      "question": "I have teeth but I never bite. What am I?",
+      "answers": [
+        "comb"
+      ],
+      "hints": [
+        "You might use it every morning.",
+        "It goes through your hair."
+      ]
+    },
+    {
+      "question": "I have a neck but no head, and I wear a cap. What am I?",
+      "answers": [
+        "bottle"
+      ],
+      "hints": [
+        "You could drink from it.",
+        "It is made of glass and holds wine or water."
+      ]
+    },
+    {
+      "question": "I have many keys but I cannot open a door. What am I?",
+      "answers": [
+        "piano"
+      ],
+      "hints": [
+        "Its keys are black and white.",
+        "It makes music when you press its keys."
+      ]
+    },
+    {
+      "question": "The more you take away, the bigger I get. What am I?",
+      "answers": [
+        "hole"
+      ],
+      "hints": [
+        "You can dig one.",
+        "You make it with a spade, and it has nothing inside."
+      ]
+    },
+    {
+      "question": "I have one eye but I cannot see. What am I?",
+      "answers": [
+        "needle"
+      ],
+      "hints": [
+        "A tailor uses it.",
+        "You put thread through its eye."
+      ]
+    },
+    {
+      "question": "I go up and down but I never move. What am I?",
+      "answers": [
+        "stairs",
+        "staircase",
+        "stairway"
+      ],
+      "hints": [
+        "There is one in every tall house.",
+        "You climb it to reach the next floor."
+      ]
+    },
+    {
+      "question": "I belong to you, but others use me more than you do. What am I?",
+      "answers": [
+        "name",
+        "my name"
+      ],
+      "hints": [
+        "You got it when you were born.",
+        "People call you by it."
+      ]
+    }
+  ]
+}
