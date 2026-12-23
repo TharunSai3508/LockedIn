@@ -1,10 +1,14 @@
 package com.tharunsaiputta.lockedin.session
 
+import android.content.Context
 import android.util.Log
+import com.tharunsaiputta.lockedin.R
 import com.tharunsaiputta.lockedin.core.agent.AgentLabelProvider
 import com.tharunsaiputta.lockedin.core.game.GameControl
+import com.tharunsaiputta.lockedin.core.game.GameMode
 import com.tharunsaiputta.lockedin.core.game.GameSetup
 import com.tharunsaiputta.lockedin.core.game.GameStatus
+import com.tharunsaiputta.lockedin.core.game.GameTimer
 import com.tharunsaiputta.lockedin.core.run.RunExporter
 import com.tharunsaiputta.lockedin.core.run.RunRecord
 import com.tharunsaiputta.lockedin.core.trace.Outcome
@@ -19,6 +23,7 @@ import com.tharunsaiputta.lockedin.game.escape.model.Hint
 import com.tharunsaiputta.lockedin.game.escape.model.InventoryItem
 import com.tharunsaiputta.lockedin.game.escape.model.ItemDetail
 import com.tharunsaiputta.lockedin.game.escape.model.RoomView
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,12 +39,13 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Holds the game that callers play. Calls and controls run one at a time.
+ * Holds the current game, whoever plays it. Moves and controls run one at a time.
  *
- * The game is saved after every call and picked up again when the app's process restarts.
+ * The game is saved after every move and picked up again when the app's process restarts.
  */
 @Singleton
 class GameSessionRepository @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val store: SavedGameStore,
     private val gate: FunctionGate,
     private val confirmations: ConfirmationGate,
@@ -51,8 +57,8 @@ class GameSessionRepository @Inject constructor(
     private class Session(
         val setup: GameSetup,
         val engine: EscapeEngine,
-        val startedAtMillis: Long,
-        var isPaused: Boolean = false,
+        val mode: GameMode,
+        var timer: GameTimer,
         var runFile: String? = null,
     ) {
         val fingerprint: Int = fingerprintOf(engine.game)
@@ -68,7 +74,7 @@ class GameSessionRepository @Inject constructor(
     /** Picks up the saved game, if there is one. Every other function here does so too when needed. */
     suspend fun load() = exclusively {}
 
-    override suspend fun newGame(setup: GameSetup) {
+    override suspend fun newGame(setup: GameSetup, mode: GameMode) {
         val game = withContext(Dispatchers.Default) { setup.build() }
         exclusively(rewriteGate = true) {
             session?.let { old ->
@@ -77,7 +83,7 @@ class GameSessionRepository @Inject constructor(
             }
             confirmations.clear()
             callLog.replaceAll(emptyList())
-            session = Session(setup, EscapeEngine(game), startedAtMillis = System.currentTimeMillis())
+            session = Session(setup, EscapeEngine(game), mode, GameTimer(System.currentTimeMillis()))
             save()
         }
     }
@@ -87,12 +93,15 @@ class GameSessionRepository @Inject constructor(
     override suspend fun resume() = setPaused(false)
 
     private suspend fun setPaused(isPaused: Boolean) = exclusively {
-        session?.isPaused = isPaused
+        session?.takeUnless { it.engine.state.escaped }?.let {
+            val now = System.currentTimeMillis()
+            it.timer = if (isPaused) it.timer.pause(now) else it.timer.resume(now)
+        }
         save()
     }
 
     /**
-     * Plays one [move] for a caller and records it.
+     * Plays one [move] for a caller of the app's functions and records it.
      *
      * @throws GameError if there is no game to play, or the rules or the player don't allow the move.
      */
@@ -100,13 +109,28 @@ class GameSessionRepository @Inject constructor(
         action: EscapeAction,
         arguments: Map<String, String> = emptyMap(),
         move: (EscapeEngine) -> T,
+    ): T = play(GameMode.WATCH, action, arguments, move)
+
+    /** Like [call], for a move the person makes on the screen. Escaping needs no approval then. */
+    suspend fun <T : Any> tap(
+        action: EscapeAction,
+        arguments: Map<String, String> = emptyMap(),
+        move: (EscapeEngine) -> T,
+    ): T = play(GameMode.PLAY, action, arguments, move)
+
+    /** @param mode the kind of game that this move belongs to. It is refused in the other kind. */
+    private suspend fun <T : Any> play(
+        mode: GameMode,
+        action: EscapeAction,
+        arguments: Map<String, String>,
+        move: (EscapeEngine) -> T,
     ): T {
         val timeMillis = System.currentTimeMillis()
         val start = TimeSource.Monotonic.markNow()
         fun record(outcome: Outcome) = callLog.add(
             TraceEvent.Call(
                 timeMillis = timeMillis,
-                agentLabel = agentLabels.current(),
+                agentLabel = labelFor(mode),
                 function = action.functionName,
                 arguments = arguments.mapValues { (_, value) -> value.take(MAX_LOGGED_ARGUMENT) },
                 outcome = outcome,
@@ -115,10 +139,14 @@ class GameSessionRepository @Inject constructor(
         )
 
         return exclusively {
+            // Leaves no trace: the game's record holds only the moves of whoever plays it.
+            if (session?.let { it.mode != mode } == true) {
+                throw GameError.NotAllowed("The player is playing this game alone.")
+            }
             try {
                 val engine = requirePlayable()
                 val before = engine.availableActions
-                if (action == EscapeAction.ESCAPE) {
+                if (action == EscapeAction.ESCAPE && mode == GameMode.WATCH) {
                     engine.checkCanEscape()
                     confirmations.check(ApprovalRequest(action.functionName, arguments))
                 }
@@ -173,8 +201,8 @@ class GameSessionRepository @Inject constructor(
         session = Session(
             setup = saved.setup,
             engine = engine,
-            startedAtMillis = saved.startedAtMillis,
-            isPaused = saved.isPaused,
+            mode = saved.mode,
+            timer = saved.timer,
             runFile = saved.runFile,
         )
         callLog.replaceAll(saved.events)
@@ -193,8 +221,8 @@ class GameSessionRepository @Inject constructor(
             setup = current.setup,
             fingerprint = current.fingerprint,
             state = current.engine.state,
-            isPaused = current.isPaused,
-            startedAtMillis = current.startedAtMillis,
+            mode = current.mode,
+            timer = current.timer,
             runFile = current.runFile,
             events = callLog.events.value,
         )
@@ -202,14 +230,18 @@ class GameSessionRepository @Inject constructor(
     }
 
     private suspend fun export(finished: Session, ending: RunRecord.Ending) {
+        val now = System.currentTimeMillis()
+        finished.timer = finished.timer.stop(now)
         val run = RunRecord(
             setup = finished.setup,
-            agentLabel = agentLabels.current(),
-            startedAtMillis = finished.startedAtMillis,
-            endedAtMillis = System.currentTimeMillis(),
+            agentLabel = labelFor(finished.mode),
+            startedAtMillis = finished.timer.startedAtMillis,
+            endedAtMillis = now,
             ending = ending,
             tally = finished.engine.state.tally,
             events = callLog.events.value,
+            mode = finished.mode,
+            pauses = finished.timer.pauses,
         )
         try {
             finished.runFile = runs.export(run)
@@ -222,21 +254,18 @@ class GameSessionRepository @Inject constructor(
         val current = session
         val available = current?.engine?.availableActions.orEmpty()
         // Without a game to play, the usual functions stay on so that callers can find the app and are told why.
-        gate.request(available.ifEmpty { EscapeAction.alwaysAvailable })
+        val isForCallers = current?.mode == GameMode.WATCH && available.isNotEmpty()
+        gate.request(if (isForCallers) available else EscapeAction.alwaysAvailable)
         _status.value = current?.let {
-            val game = it.engine.game
-            val roomIndex = game.rooms.indexOfFirst { room -> room.id == it.engine.state.roomId }
             GameStatus(
                 setup = it.setup,
-                venue = game.venue,
-                roomName = game.rooms[roomIndex].name,
-                roomNumber = roomIndex + 1,
-                roomCount = game.rooms.size,
+                mode = it.mode,
+                venue = it.engine.game.venue,
+                board = it.engine.board(),
                 score = it.engine.state.tally.score,
-                isPaused = it.isPaused,
                 isOver = it.engine.state.escaped,
                 availableFunctions = available.map(EscapeAction::functionName).toSet(),
-                startedAtMillis = it.startedAtMillis,
+                timer = it.timer,
                 runFile = it.runFile,
             )
         }
@@ -244,8 +273,13 @@ class GameSessionRepository @Inject constructor(
 
     private fun requirePlayable(): EscapeEngine {
         val current = session ?: throw GameError.NotAllowed("No game is running. The player can start one in the app.")
-        if (current.isPaused) throw GameError.NotAllowed("Game paused, try again shortly.")
+        if (current.timer.isPaused) throw TryLater("Game paused, try again shortly.")
         return current.engine
+    }
+
+    private fun labelFor(mode: GameMode): String = when (mode) {
+        GameMode.WATCH -> agentLabels.current()
+        GameMode.PLAY -> context.getString(R.string.you)
     }
 
     private fun successOf(result: Any, before: Set<EscapeAction>, engine: EscapeEngine): Outcome.Success {
@@ -269,6 +303,7 @@ class GameSessionRepository @Inject constructor(
 
     private fun failureOf(error: Exception): Outcome.Failure {
         val reason = when (error) {
+            is TryLater -> Outcome.Reason.TRY_LATER
             is GameError.NotFound -> Outcome.Reason.NOT_FOUND
             is GameError.InvalidInput -> Outcome.Reason.INVALID_INPUT
             is GameError.NotAllowed -> Outcome.Reason.NOT_ALLOWED

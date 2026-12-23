@@ -49,5 +49,13 @@ sealed interface Outcome {
     @SerialName("failure")
     data class Failure(val reason: Reason, val message: String) : Outcome
 
-    enum class Reason { NOT_FOUND, INVALID_INPUT, NOT_ALLOWED, UNEXPECTED }
+    enum class Reason {
+        NOT_FOUND,
+        INVALID_INPUT,
+        NOT_ALLOWED,
+
+        /** Not a mistake: the game is paused or the player has to approve the call first. */
+        TRY_LATER,
+        UNEXPECTED,
+    }
 }

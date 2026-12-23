@@ -41,7 +41,7 @@ Keeping the demo diff additive keeps merges from `main` painless.
 | `GameControl` (new game, pause, resume, status snapshot) | used by the UI | called by `BridgeReceiver` / `StatusProvider` |
 | `TraceEvent.Note(text)` | rendered in trace panels; nothing in `main` emits it | the bridge's `say` |
 | `RunExporter` (run JSON for history) | writes to app files | read by replay and bench |
-| `HomeExtras` composable slot (added in M4 with the Home screen) | empty | "Connect" pill/link and nav route |
+| `HomeExtra` (Hilt set: a label, a `Link` for Home, an own `Screen`) | empty set | "Connect" pill/link, Watch button and screen |
 
 **Module layout (avoids a circular dependency):**
 - `:game` — pure Kotlin/JVM module: engines, generators, solvers (JVM unit tests).
@@ -81,6 +81,7 @@ Keeping the demo diff additive keeps merges from `main` painless.
 | Kotlin | **2.4.21** with **KSP 2.3.16** (AGP's built-in Kotlin, no `kotlin-android` plugin). Don't move to Kotlin 2.5 until Hilt ships a matching metadata reader |
 | Hilt | **2.61** |
 | Compose BOM | **2026.09.00** (2026.11+ needs SDK Platform 37.1) |
+| UI libraries | Navigation Compose 2.10.2, Lifecycle 2.11.1, Hilt ViewModel for Compose 1.4.0. Tests only: Compose UI test, Espresso 3.7.0 |
 | AppFunctions | `androidx.appfunctions:appfunctions:1.0.0` + `ksp("androidx.appfunctions:appfunctions-compiler:1.0.0")`; `appfunctions-testing:1.0.0` for tests. 1.1.0 alphas only if adopted in M6 (`@AppFunctionBehaviorHints`, input-required exception). |
 | JSON | `kotlinx.serialization` 1.12.0 (pure Kotlin, used by `:game` for venues) |
 | Java target | 17 |
@@ -102,16 +103,16 @@ game/              (:game, pure Kotlin) rng/ escape/{model,venue,modules,gen,sol
   src/tools/       printRoom (developer tool, never in the app)
 core/              (:core) AgentLabelProvider, GameControl, RunExporter, TraceEvent, IncomingCallLog API, HomeExtra
 app/               (:app)
-  session/         GameSessionRepository, SavedGameStore, FunctionGate, SessionCallLog, ConfirmationGate, FileRunExporter, RunHistory (M4, Jetpack Room DB)
-  appfunctions/    GameAppFunctionService (the only AppFunction service, both games), dto/
-  ui/              home/ watch/ race/ tools/ coldcase/ results/ history/ theme/
+  session/         GameSessionRepository, SavedGameStore, FunctionGate, SessionCallLog, ConfirmationGate, RunHistory (writes and reads files/runs/*.json)
+  appfunctions/    GameAppFunctionService (the only AppFunction service, both games), FunctionCatalog (reads back what callers find), dto/
+  ui/              LockedInApp (navigation), components/ home/ watch/ play/ race/ tools/ coldcase/ results/ history/ theme/
 docs/design/       screenshots + artboard sources of the approved screens
 scripts/check_main_clean.sh
 README.md          (build, run, manual verification with the AppFunctions testing agent)
 
 ── added on demo/adb-bridge only ─────────────────────────
 demo-hooks/        Gradle module (debugImplementation only)
-  BridgeReceiver, StatusProvider, BridgeAgentLabelProvider, ConnectScreen, HomeExtras impl
+  BridgeReceiver, StatusProvider, BridgeAgentLabelProvider, ConnectScreen, HomeExtra impl
 bridge/            lockedin_bridge/{adb.py, mcp_server.py, cli.py, bench.py, replay.py}, tests/fixtures/
 scripts/           adb_playthrough.sh
 DEMO.md
@@ -166,9 +167,9 @@ Module counts include the final riddle.
 | Hard | 3 | 7 | 4 (one module needs knowledge from an earlier room) |
 
 ### 3.4 Seeds and runs
-- Seed shown as 4 hex chars (`#4F2A`). Home: Easy/Medium/Hard + shuffle; long-press the seed to type one.
+- Seed shown as 4 hex chars (`#4F2A`). Home: Easy/Medium/Hard + shuffle; tap or long-press the seed to type one or to pick the classic lab.
 - Race mode: one seed for both players.
-- `RunHistory` stores every run with the agent label; History shows win rate per agent label and difficulty.
+- `RunHistory` keeps every run as a JSON file with the player's label ("You" for a person); History shows win rate per label and difficulty. An abandoned run counts as not won.
 - Curated game `classic_lab` (painting → key → drawer → UV torch → rainbow → 7419 → vault riddle) stays fixed for rehearsals.
 
 ### 3.5 Scoring
@@ -275,6 +276,8 @@ abstract class BaseGameAppFunctionService : AppFunctionService() {
 - **No game running or game over:** the nine usual functions stay enabled so callers can find the app, and answer "No game is running…" or "This game is over."
 
 ### 5.5 IncomingCallLog, pause, confirmation, labels
+- A game is either **Watch** (callers play) or **Play** (a person plays). In a Play game, function calls fail with "The player is playing this game alone.", leave no trace, and the four gated functions stay off. A person's own escape needs no approval.
+- The timer stops during a pause. Calls refused because of a pause or a missing approval are logged as "try later", not as errors.
 - `GameSessionRepository.call` plays one move at a time and records timestamp, function, args, result or error, duration, and `AgentLabelProvider.current()`. Feeds trace panels and `RunHistory`; `RunExporter` saves per-run JSON.
 - **Pause** (Watch screen): while paused, calls fail fast with "Game paused, try again shortly."
 - **ConfirmationGate (two-step, never holds a call open):** callers may time out on long calls (an on-device assistant certainly can), so don't suspend for a human.
@@ -316,7 +319,7 @@ Never declares an AppFunction service: the app's single service is `GameAppFunct
 - `BridgeReceiver` — `adb shell am broadcast -n <pkg>/<receiver> -a <action> …`: `HELLO --es agent "<label>"`, `SAY --es text "<…>"` (→ `TraceEvent.Note`), `NEW_GAME --es game … --es venue … --es difficulty … --es seed …`, `PAUSE` / `RESUME`. Calls `GameControl`.
 - `StatusProvider` — `adb shell content query --uri content://<pkg>.demo/status` → JSON: active game, seed, room, game over, outcome, score, currently enabled function IDs, last run file.
 - `BridgeAgentLabelProvider` — replaces the default label with the latest `HELLO`.
-- `ConnectScreen` + `HomeExtras` implementation (Connect artboard; Home pill links to it).
+- `ConnectScreen` + `HomeExtra` implementation (Connect artboard; Home pill links to it).
 
 ### 6.3 `bridge/lockedin_bridge` (Python)
 - `adb.py`: device selection (`-s`, `ANDROID_SERIAL`), USB or Wi-Fi (`adb pair`, `adb connect`), quoting (`shlex.quote` for the remote shell), timeouts (15 s), retries, output parsing with fixture tests.
@@ -339,15 +342,16 @@ Design tokens:
 - Venue accents: Lab `#F5A524`, Manor `#C792EA`, Spaceship `#3DDC97`
 - Fonts: Space Grotesk, Inter, JetBrains Mono. Touch targets ≥ 44dp.
 
-Wording on `main` is neutral and never mentions adb or a laptop, even where the artboards do: Watch panel "Incoming calls · <agent label>", Race ticker "Agent · live", Cold case panel "Incoming calls".
+Wording on `main` is neutral and never mentions adb or a laptop, even where the artboards do: Watch panel "Incoming · <agent label>", Race ticker "Agent · live", Cold case panel "Incoming calls".
 
 Screens on `main`:
-1. **Home**: agent status pill (on `main`: "Waiting for an assistant" → "On-device assistant" after the first call; not a link), game, venue, mode, difficulty + seed + shuffle, Start, Tool inspector link, `HomeExtras` slot.
-2. **Watch**: header (room, venue, seed, room n of m, timer, score) · room card · incoming calls panel labelled with the agent label (calls, results, notes, unlock/lock banners) · Pause / Restart / Tools.
-3. **Race**: progress bars (You / Agent), tappable room, action sheet, live agent ticker, same seed for both.
+1. **Home**: agent status pill (on `main`: "Waiting for an assistant" → "On-device assistant" after the first call; not a link), game, venue, mode, difficulty + seed + shuffle, Start, Tool inspector link, link to past games, `HomeExtra` slot. While a game is running, a card to continue it. Cold case says "Coming later" until M6.
+2. **Watch**: header (room, venue, seed, room n of m, timer, score) · room card · incoming calls panel labelled with the agent label (calls, results, notes, unlock/lock banners) · approval card for `escape` · Pause / Restart (asks first) / Tools. The room shows only what the player can know, so nothing is marked "clue found".
+3. **Play** (M4) — the Race layout without the agent: tappable room, card for the selected thing, keypad, riddle, hint. While paused, the room is hidden.
+   **Race** (M5): progress bars (You / Agent), tappable room, action sheet, live agent ticker, same seed for both.
 4. **Tool inspector**: live list (13 escape / 6 case), enabled / just unlocked / disabled.
 5. **Cold case**: suspects, evidence, incoming calls, confirmation card (two-step, 5.5).
-6. **Results** and **History**.
+6. **Results** (moments are picked by fixed rules, no AI; "Replay the trace" steps through the recorded calls) and **History**.
 
 Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" linking to Connect, an "Agent" button on Watch.
 
@@ -375,10 +379,11 @@ Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" lin
 - ➜ **Create `demo/adb-bridge` from `main` here.**
 
 **M4 — touch UI**
-- Home (with the `HomeExtras` slot), Watch, Tool inspector, Results, History (with the `RunHistory` database). Replaces the temporary `ui/control` screen.
-- ✅ A human finishes an easy room by tapping; calls from the testing agent app appear live in Watch.
+- Home (with the `HomeExtra` slot), Watch, Play, Tool inspector, Results, Replay, History (reads the saved run files). Replaces the temporary `ui/control` screen.
+- ✅ A human finishes an easy room by tapping; calls from outside the app appear live in Watch.
 
 **M5 — race mode**
+- Adds a Race card to Home and reuses the Play layout.
 - ✅ Human and an agent session play the same seed without sharing state (agent side verified on the demo branch after merge).
 
 **M6 — cold cases**
@@ -408,7 +413,7 @@ Each D-phase starts by merging the latest `main`.
 - ✅ Claude Desktop escapes the classic lab ≥ 4/5 and fresh medium seeds ≥ 3/5; phone shows "Claude Desktop" and narration. Claude Code completes a run via the same bridge. A shell-only run via the CLI works. Replay works with the laptop offline.
 
 **D3 — Connect screen and demo UI**
-- ConnectScreen, `HomeExtras` pill/link, Watch "Agent" button.
+- ConnectScreen, `HomeExtra` pill/link, Watch "Agent" button.
 - ✅ Matches the Connect artboard; shows phone / bridge / agent status live.
 
 **D4 — bench + per-agent history**
@@ -497,6 +502,7 @@ Takeaway: build the functions once; who may call them is Android's policy, not y
 
 - M2: riddle terminal switched off until the last lock is solved; venues in `:game` resources, read with `kotlinx.serialization`; `printRoom` is a Gradle task (2026-12-23).
 - M3: `AppFunctionNotSupportedException` for "not now"; `moveTo` returns `ActionResult`; the game is saved after every call; `HomeExtras` and `RunHistory` move to M4; tests split between Robolectric and a device (2026-12-23).
+- M4: a Play mode for one person, which Race builds on; no Room database, History reads the run files; the engine offers a read-only `board()` for the screen (2026-12-23).
 
 ## 12. References (check before coding)
 

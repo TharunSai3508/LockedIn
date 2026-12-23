@@ -43,9 +43,7 @@ class ConfirmationGate @Inject constructor(private val timeSource: TimeSource.Wi
             else -> {
                 asked = request
                 _pending.value = request
-                throw GameError.NotAllowed(
-                    "Waiting for the player to approve this. Call it again in a few seconds.",
-                )
+                throw TryLater("Waiting for the player to approve this. Call it again in a few seconds.")
             }
         }
     }

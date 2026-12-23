@@ -64,6 +64,9 @@ data class EscapeGame(
         }
         requireUnique("control", mechanisms.flatMap { it.solution.keys })
         require(riddle.answers.isNotEmpty()) { "The riddle needs an answer" }
+        require(riddle.exitName == null || rooms.last().objects.any { it.name == riddle.exitName }) {
+            "Unknown exit: ${riddle.exitName}"
+        }
         require(hints.isNotEmpty() && hints.all { it.levels.isNotEmpty() }) { "Every hint step needs text" }
     }
 
@@ -167,6 +170,8 @@ data class Riddle(
     /** The riddle can't be answered until this flag is set. Null if it is available from the start. */
     val availableWhen: String? = null,
     val unavailableMessage: String = "The riddle can't be answered yet.",
+    /** The name of the object in the last room that the riddle unlocks. Null if there is nothing to see. */
+    val exitName: String? = null,
 )
 
 /** Hints for one step of the solution, from vague to explicit. */

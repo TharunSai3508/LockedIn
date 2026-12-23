@@ -3,7 +3,9 @@ package com.tharunsaiputta.lockedin.session
 import android.content.Context
 import android.util.AtomicFile
 import android.util.Log
+import com.tharunsaiputta.lockedin.core.game.GameMode
 import com.tharunsaiputta.lockedin.core.game.GameSetup
+import com.tharunsaiputta.lockedin.core.game.GameTimer
 import com.tharunsaiputta.lockedin.core.trace.TraceEvent
 import com.tharunsaiputta.lockedin.game.escape.model.EscapeState
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -20,8 +22,8 @@ data class SavedGame(
     /** Tells whether [setup] still builds the same game after an app update. */
     val fingerprint: Int,
     val state: EscapeState,
-    val isPaused: Boolean,
-    val startedAtMillis: Long,
+    val mode: GameMode,
+    val timer: GameTimer,
     val runFile: String?,
     val events: List<TraceEvent>,
 )

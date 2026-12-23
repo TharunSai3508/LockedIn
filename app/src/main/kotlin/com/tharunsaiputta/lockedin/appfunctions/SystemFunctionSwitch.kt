@@ -9,17 +9,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /** Switches functions through Android's AppFunction manager. */
-class SystemFunctionSwitch(private val packageName: String, manager: () -> AppFunctionManager?) : FunctionSwitch {
-
-    /** Null where AppFunctions don't exist, such as in a work profile. */
-    private val manager by lazy(manager)
-
-    @Inject
-    constructor(@ApplicationContext context: Context) :
-        this(context.packageName, { AppFunctionManager.getInstance(context) })
+class SystemFunctionSwitch @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    source: AppFunctionManagerSource,
+) : FunctionSwitch {
+    private val manager by lazy { source.manager() }
 
     override suspend fun states(): Map<EscapeAction, Boolean> {
-        val names = EscapeAction.entries.map { AppFunctionName(packageName, it.functionId) }
+        val names = EscapeAction.entries.map { AppFunctionName(context.packageName, it.functionId) }
         val actionsById = EscapeAction.entries.associateBy { it.functionId }
         return manager?.getAppFunctionStates(names).orEmpty()
             .associate { actionsById.getValue(it.functionName.functionIdentifier) to it.isEnabled }

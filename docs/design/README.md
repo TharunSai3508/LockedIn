@@ -14,5 +14,8 @@ Two screenshots show all 7 screens (390×844 phone frames):
 - Where a screen and `plan.md` disagree, **`plan.md` wins**. Known differences:
   - Home pill on `main` says "Waiting for an assistant" / "On-device assistant" and isn't a link. "● Claude Desktop via adb" + link to Connect is demo-branch only.
   - Watch's "Agent" button is demo-branch only. On `main` the buttons are Pause / Restart / Tools.
+  - Home's second mode is Play (one person) until Race arrives in M5, and Cold case says "Coming later" until M6.
+  - Nothing in a room is marked "clue found": that would give clues away.
+  - Riddles have unlimited tries, not three.
   - Room grids show 6 objects; real rooms are generated and can have more or fewer.
   - Tool inspector shows the escape room's 13 tools; in a cold case it shows the 6 case tools.

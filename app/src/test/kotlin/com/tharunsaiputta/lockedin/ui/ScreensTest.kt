@@ -1,0 +1,355 @@
+package com.tharunsaiputta.lockedin.ui
+
+import android.content.Context
+import androidx.appfunctions.testing.AppFunctionTestRule
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.SemanticsNodeInteractionCollection
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.tharunsaiputta.lockedin.MainActivity
+import com.tharunsaiputta.lockedin.appfunctions.AppFunctionManagerSource
+import com.tharunsaiputta.lockedin.appfunctions.FunctionCaller
+import com.tharunsaiputta.lockedin.core.game.GameMode
+import com.tharunsaiputta.lockedin.core.game.GameSetup
+import com.tharunsaiputta.lockedin.core.trace.Outcome
+import com.tharunsaiputta.lockedin.core.trace.TraceEvent
+import com.tharunsaiputta.lockedin.di.AppFunctionManagerModule
+import com.tharunsaiputta.lockedin.game.escape.gen.Difficulty
+import com.tharunsaiputta.lockedin.game.escape.gen.EscapeGenerator
+import com.tharunsaiputta.lockedin.game.escape.gen.SeedCode
+import com.tharunsaiputta.lockedin.game.escape.model.EscapeAction
+import com.tharunsaiputta.lockedin.game.escape.solve.Move
+import com.tharunsaiputta.lockedin.session.GameSessionRepository
+import com.tharunsaiputta.lockedin.session.SessionCallLog
+import dagger.hilt.android.testing.BindValue
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
+import dagger.hilt.android.testing.UninstallModules
+import javax.inject.Inject
+import kotlin.test.assertContains
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** Uses the app only through its screen, while functions are called from outside. */
+@HiltAndroidTest
+@UninstallModules(AppFunctionManagerModule::class)
+@RunWith(AndroidJUnit4::class)
+@Config(application = HiltTestApplication::class, qualifiers = "w390dp-h844dp-xhdpi")
+class ScreensTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    @get:Rule(order = 0) val hilt = HiltAndroidRule(this)
+
+    @get:Rule(order = 1) val appFunctions = AppFunctionTestRule(context)
+
+    @get:Rule(order = 2) val screen = createAndroidComposeRule<MainActivity>()
+
+    @BindValue @JvmField
+    val managerSource = AppFunctionManagerSource { appFunctions.getAppFunctionManager() }
+
+    @Inject lateinit var sessions: GameSessionRepository
+
+    @Inject lateinit var callLog: SessionCallLog
+
+    private val caller by lazy { FunctionCaller(appFunctions.getAppFunctionManager(), context.packageName) }
+
+    @Before
+    fun inject() = hilt.inject()
+
+    // --- A person plays --------------------------------------------------------------------------------------------
+
+    @Test
+    fun `an easy room is finished by tapping`() = playByTapping("lab", Difficulty.EASY)
+
+    @Test
+    fun `every kind of move can be tapped`() {
+        val used = mutableSetOf<EscapeAction>()
+        for ((venue, difficulty) in listOf("manor" to Difficulty.MEDIUM, "spaceship" to Difficulty.HARD, "lab" to Difficulty.HARD)) {
+            playByTapping(venue, difficulty)
+            used += solution(venue, difficulty).map { it.action }
+            tap("Try another setting")
+        }
+        // Looking around and the inventory are always on the screen. The next test covers hints.
+        val notNeeded = setOf(EscapeAction.LOOK_AROUND, EscapeAction.GET_INVENTORY, EscapeAction.ASK_FOR_HINT)
+        assertEquals(EscapeAction.entries.toSet() - notNeeded, used)
+    }
+
+    @Test
+    fun `mistakes and hints show their message and cost points`() {
+        start("lab", Difficulty.EASY, GameMode.PLAY)
+        type("Keypad code", "00")
+        tap("Enter")
+        waitForText("95 pts")
+        tap("Hint · −10")
+        waitForText("85 pts")
+        waitForText("hides more than it shows", substring = true)
+        type("Keypad code", "1")
+        tap("Enter")
+        waitForText("The keypad wants 2 digits.")
+        waitForText("85 pts")
+    }
+
+    @Test
+    fun `function calls are refused while a person plays and leave no trace`() {
+        start("lab", Difficulty.EASY, GameMode.PLAY)
+        runBlocking {
+            assertEquals("The player is playing this game alone.", caller.fail(EscapeAction.ENTER_CODE, "00").errorMessage)
+            assertEquals(EscapeAction.alwaysAvailable, caller.enabledActions())
+        }
+        assertEquals(emptyList(), callLog.events.value)
+        assertEquals(100, sessions.status.value?.score)
+    }
+
+    // --- An assistant plays ----------------------------------------------------------------------------------------
+
+    @Test
+    fun `calls appear live and the escape waits for a tap on Allow`() {
+        start("lab", Difficulty.EASY, GameMode.WATCH)
+        waitForText("INCOMING · On-device assistant")
+        waitForText("0 calls · 0 errors")
+
+        runBlocking { caller.fail(EscapeAction.PICK_UP, "crowbar") }
+        waitForText("pickUp(\"crowbar\")")
+        waitForText("✗ ElementNotFound", substring = true)
+        waitForText("1 call · 1 error")
+
+        val moves = solution("lab", Difficulty.EASY)
+        runBlocking { moves.dropLast(1).forEach { caller.play(it) } }
+        waitForText("+1 tool unlocked")
+        waitForText("escape()")
+
+        assertContains(runBlocking { caller.fail(EscapeAction.ESCAPE) }.errorMessage.orEmpty(), "Waiting for the player")
+        waitForText("The agent wants to escape")
+        tap("Keep digging")
+        assertEquals("The player declined; keep investigating.", runBlocking { caller.fail(EscapeAction.ESCAPE) }.errorMessage)
+
+        runBlocking { caller.fail(EscapeAction.ESCAPE) }
+        tap("Allow")
+        runBlocking { caller.call(EscapeAction.ESCAPE) }
+        waitForText("ESCAPED")
+        waitForText("Abandoned lab · agent run · 100 points")
+
+        tap("Replay the trace")
+        waitForText("Call 1 of ${callLog.events.value.size}")
+        screen.onNode(hasText("Previous")).assertIsNotEnabled()
+        tap("Next")
+        waitForText("Call 2 of", substring = true)
+        tap("Show all")
+        screen.onNode(hasText("Next")).assertIsNotEnabled()
+    }
+
+    @Test
+    fun `the tools screen follows what is switched on`() {
+        start("lab", Difficulty.EASY, GameMode.WATCH)
+        tap("Tools")
+        waitForText("9 of 13 on", substring = true)
+        runBlocking { sessions.call(EscapeAction.ENTER_CODE, mapOf("code" to "19")) { it.enterCode("19") } }
+        waitForText("10 of 13 on", substring = true)
+        waitForText("just unlocked")
+        screen.onNode(hasText("inspect(target)")).assertIsDisplayed()
+    }
+
+    // --- Steering a game -------------------------------------------------------------------------------------------
+
+    @Test
+    fun `pause, rotation, going home and Continue keep the game`() {
+        start("lab", Difficulty.EASY, GameMode.WATCH)
+        runBlocking { caller.call(EscapeAction.ENTER_CODE, "00") }
+        waitForText("95 pts")
+        tap("Pause")
+        waitForText("Resume")
+        assertEquals("Game paused, try again shortly.", runBlocking { caller.fail(EscapeAction.LOOK_AROUND) }.errorMessage)
+
+        val before = sessions.status.value
+        screen.activityRule.scenario.recreate()
+        waitForText("Resume")
+        waitForText("95 pts")
+        goHome()
+        tap("Continue")
+        waitForText("Resume")
+        assertEquals(before, sessions.status.value)
+
+        tap("Resume")
+        waitForText("Pause")
+        runBlocking { caller.call(EscapeAction.LOOK_AROUND) }
+    }
+
+    @Test
+    fun `restart asks first, then starts the same room again`() {
+        start("lab", Difficulty.EASY, GameMode.WATCH)
+        runBlocking { caller.call(EscapeAction.ENTER_CODE, "00") }
+        waitForText("95 pts")
+        tap("Restart")
+        tap("Cancel")
+        screen.onNode(hasText("95 pts")).assertIsDisplayed()
+
+        val setup = sessions.status.value?.setup
+        tap("Restart")
+        tap("Restart room")
+        waitForText("100 pts")
+        waitForText("0 calls · 0 errors")
+        assertEquals(setup, sessions.status.value?.setup)
+
+        goHome()
+        tap("Past games →")
+        waitForText("Abandoned")
+        waitForText("0 of 1 · 0%")
+    }
+
+    @Test
+    fun `the classic lab is found behind the seed`() {
+        waitForText("Can the agent escape?")
+        tapSeed()
+        tap("Use the classic lab")
+        waitForText("classic lab · always the same")
+        tap("Start · agent takes over")
+        waitForText("The study")
+        assertEquals(GameSetup.ClassicLab, sessions.status.value?.setup)
+    }
+
+    @Test
+    fun `past games open their results`() {
+        playByTapping("lab", Difficulty.EASY)
+        tap("Try another setting")
+        tap("Past games →")
+        waitForText("You · Easy")
+        waitForText("1 of 1 · 100%")
+        tap("You")
+        waitForText("ESCAPED")
+        waitForText("Abandoned lab · your run · 100 points")
+    }
+
+    @Test
+    fun `only a full seed can be used`() {
+        tapSeed()
+        type("Seed, such as 4F2A", "4F")
+        screen.onNode(hasText("Use this seed")).assertIsNotEnabled()
+        type("Seed, such as 4F2A", "#00ff")
+        screen.onNode(hasText("Use this seed")).assertIsEnabled()
+        tap("Use this seed")
+        waitForText("room #00FF · new each run")
+    }
+
+    // --- Helpers ---------------------------------------------------------------------------------------------------
+
+    private fun solution(venue: String, difficulty: Difficulty): List<Move> =
+        EscapeGenerator().generate(SeedCode(SEED), venue, difficulty).solution.moves
+
+    private fun start(venue: String, difficulty: Difficulty, mode: GameMode) {
+        tap(venue.replaceFirstChar(Char::uppercase))
+        tap(difficulty.name.lowercase().replaceFirstChar(Char::uppercase))
+        tapSeed()
+        type("Seed, such as 4F2A", SeedCode(SEED).toString())
+        tap("Use this seed")
+        tap(if (mode == GameMode.WATCH) "Watch" else "Play")
+        tap(if (mode == GameMode.WATCH) "Start · agent takes over" else "Start · your turn")
+        waitForText("Restart")
+        assertEquals(GameSetup.EscapeRoom(SeedCode(SEED), venue, difficulty), sessions.status.value?.setup)
+    }
+
+    private fun playByTapping(venue: String, difficulty: Difficulty) {
+        start(venue, difficulty, GameMode.PLAY)
+        solution(venue, difficulty).forEach(::tapMove)
+        waitForText("ESCAPED")
+        assertEquals(100, sessions.status.value?.score)
+    }
+
+    private fun tapMove(move: Move) {
+        val (first, second) = move.arguments + listOf("", "")
+        // What is in the room comes first on the screen, and what can be done with it comes after.
+        fun select(name: String) = tapAndWaitForMove(name) { it.onFirst() }
+        fun act(text: String) = tapAndWaitForMove(text) { it.onLast() }
+        when (move.action) {
+            EscapeAction.INSPECT -> select(first)
+            EscapeAction.PICK_UP -> { select(first); act("Pick up") }
+            EscapeAction.USE_ITEM -> { select(second); act(first) }
+            EscapeAction.OPERATE, EscapeAction.COMBINE_ITEMS -> { select(first); act(second) }
+            EscapeAction.ENTER_CODE -> { type("Keypad code", first); act("Enter") }
+            EscapeAction.ANSWER_RIDDLE -> { type("Answer to the riddle", first); act("Answer") }
+            EscapeAction.OPEN_DOOR -> act("Open the door")
+            EscapeAction.MOVE_TO -> act("Go to: $first")
+            EscapeAction.ESCAPE -> act("Escape")
+            else -> error("A solution doesn't need $move")
+        }
+        val last = assertIs<TraceEvent.Call>(callLog.events.value.last())
+        assertEquals(move.action.functionName, last.function)
+        assertIs<Outcome.Success>(last.outcome, "$move: ${last.outcome}")
+        assertEquals("You", last.agentLabel)
+    }
+
+    private fun tapAndWaitForMove(
+        text: String,
+        pick: (SemanticsNodeInteractionCollection) -> SemanticsNodeInteraction,
+    ) {
+        // The call is logged a moment before the room on the screen changes.
+        waitUntilShown(text) { clickable(text, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
+        val before = callLog.events.value.size
+        pick(clickable(text, ignoreCase = true)).performScrollTo().performClick()
+        screen.waitUntil(WAIT_MILLIS) { callLog.events.value.size > before }
+        screen.waitForIdle()
+    }
+
+    private fun clickable(text: String, ignoreCase: Boolean = false) =
+        screen.onAllNodes(hasText(text, ignoreCase = ignoreCase) and hasClickAction())
+
+    /** Taps the first thing with this text, once it is there. */
+    private fun tap(text: String) {
+        waitUntilShown(text) { clickable(text).fetchSemanticsNodes().isNotEmpty() }
+        val node = clickable(text).onFirst()
+        // Rows of fixed buttons and dialogs can't scroll.
+        runCatching { node.performScrollTo() }
+        node.performClick()
+        screen.waitForIdle()
+    }
+
+    private fun tapSeed() {
+        waitForText("new each run", substring = true)
+        screen.onNode(hasText("new each run", substring = true)).performScrollTo().performClick()
+        waitForText("Use this seed")
+    }
+
+    private fun type(label: String, text: String) {
+        waitForText(label)
+        val field = screen.onNode(hasSetTextAction() and hasText(label))
+        runCatching { field.performScrollTo() }
+        field.performTextReplacement(text)
+    }
+
+    private fun waitForText(text: String, substring: Boolean = false) = waitUntilShown(text) {
+        screen.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun waitUntilShown(text: String, isShown: () -> Boolean) =
+        screen.waitUntil("\"$text\" is on the screen", WAIT_MILLIS, isShown)
+
+    private fun goHome() {
+        screen.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitForText("Can the agent escape?")
+        assertTrue(screen.onAllNodes(hasText("Restart")).fetchSemanticsNodes().isEmpty())
+    }
+
+    private companion object {
+        const val SEED = 0x4F2A
+        const val WAIT_MILLIS = 10_000L
+    }
+}

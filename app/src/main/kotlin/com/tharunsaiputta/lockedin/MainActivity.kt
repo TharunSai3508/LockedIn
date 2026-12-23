@@ -1,32 +1,28 @@
 package com.tharunsaiputta.lockedin
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.tharunsaiputta.lockedin.core.game.GameControl
-import com.tharunsaiputta.lockedin.core.trace.IncomingCallLog
-import com.tharunsaiputta.lockedin.session.ConfirmationGate
-import com.tharunsaiputta.lockedin.ui.control.ControlScreen
+import com.tharunsaiputta.lockedin.core.ui.HomeExtra
+import com.tharunsaiputta.lockedin.ui.LockedInApp
 import com.tharunsaiputta.lockedin.ui.theme.LockedInTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    @Inject internal lateinit var games: GameControl
-
-    @Inject internal lateinit var confirmations: ConfirmationGate
-
-    @Inject internal lateinit var callLog: IncomingCallLog
+    @Inject internal lateinit var extras: Set<@JvmSuppressWildcards HomeExtra>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The app is always dark, so the icons in the system bars must always be light.
+        val bars = SystemBarStyle.dark(Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         setContent {
-            LockedInTheme {
-                ControlScreen(games, confirmations, callLog)
-            }
+            LockedInTheme { LockedInApp(extras) }
         }
     }
 }

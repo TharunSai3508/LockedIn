@@ -147,6 +147,7 @@ class EscapeGenerator(private val solver: EscapeSolver = EscapeSolver()) {
         strongerHint = hints.last(),
         availableWhen = powerFlag,
         unavailableMessage = "The ${venue.terminal.name} is dark and does not respond.",
+        exitName = venue.hatch.name,
     )
 
     /** Returns null if two things that can be in the same place have the same name. */

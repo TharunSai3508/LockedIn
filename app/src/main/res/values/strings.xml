@@ -3,18 +3,135 @@
     <string name="app_name">Locked In</string>
     <string name="app_functions_description">Play escape rooms.</string>
     <string name="default_agent_label">On-device assistant</string>
+    <string name="you">You</string>
 
-    <!-- The temporary control screen. M4 replaces it. -->
-    <string name="seed">Seed</string>
-    <string name="shuffle_seed">Shuffle</string>
-    <string name="start_game">Start</string>
+    <string name="go_back">Back</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Home -->
+    <string name="waiting_for_assistant">Waiting for an assistant</string>
+    <string name="home_title">Can the agent escape?</string>
+    <string name="home_intro">Every action in this game is an AppFunction. An assistant plays it by calling them, and you watch every call land.</string>
+    <string name="continue_game">Continue</string>
+    <string name="home_game">Game</string>
+    <string name="escape_room">Escape room</string>
+    <string name="escape_room_text">Find clues, crack the code, get out.</string>
+    <string name="tool_count">%1$d tools</string>
+    <string name="cold_case">Cold case</string>
+    <string name="cold_case_text">Interview suspects, then accuse one.</string>
+    <string name="coming_later">Coming later</string>
+    <string name="home_setting">Setting</string>
+    <string name="venue_lab">Lab</string>
+    <string name="venue_manor">Manor</string>
+    <string name="venue_spaceship">Spaceship</string>
+    <string name="home_mode">Mode</string>
+    <string name="mode_watch">Watch</string>
+    <string name="mode_watch_text">The agent plays. You read its tool calls.</string>
+    <string name="mode_play">Play</string>
+    <string name="mode_play_text">You play the same rooms yourself, by tapping.</string>
+    <string name="home_difficulty">Difficulty</string>
+    <string name="easy">Easy</string>
+    <string name="medium">Medium</string>
+    <string name="hard">Hard</string>
+    <string name="classic">Classic</string>
+    <string name="seed_line">room %1$s · new each run</string>
+    <string name="classic_line">classic lab · always the same</string>
+    <string name="classic_seed">classic</string>
+    <string name="shuffle">Pick another room</string>
+    <string name="choose_seed">Choose a room</string>
+    <string name="seed_hint">Seed, such as 4F2A</string>
+    <string name="use_seed">Use this seed</string>
+    <string name="use_classic">Use the classic lab</string>
+    <string name="start_watch">Start · agent takes over</string>
+    <string name="start_play">Start · your turn</string>
+    <string name="open_tools">See the AppFunctions this game exposes</string>
+    <string name="open_history">Past games</string>
+
+    <!-- A game in progress -->
+    <string name="game_subtitle">%1$s · %2$s · room %3$d of %4$d</string>
+    <string name="status_unseen">unseen</string>
+    <string name="status_inspected">inspected</string>
+    <string name="status_opened">opened</string>
+    <string name="status_revealed">revealed</string>
+    <string name="status_set">set</string>
+    <string name="status_locked">locked</string>
+    <string name="status_unlocked">unlocked</string>
+    <string name="status_open">open</string>
+    <string name="status_position">at %1$s</string>
+    <string name="in_the_room">In the room</string>
+    <string name="inventory">Inventory</string>
+    <string name="empty">empty</string>
     <string name="pause_game">Pause</string>
     <string name="resume_game">Resume</string>
-    <string name="no_game">No game is running.</string>
-    <string name="game_over">This game is over.</string>
-    <string name="game_status">%1$s · %2$s · room %3$d of %4$d · %5$d points</string>
-    <string name="incoming_calls">Incoming calls</string>
-    <string name="approval_question">Let the assistant finish the game with %1$s?</string>
+    <string name="restart">Restart</string>
+    <string name="restart_title">Restart this room?</string>
+    <string name="restart_text">The same room starts again from the beginning. The current game counts as abandoned.</string>
+    <string name="restart_confirm">Restart room</string>
+
+    <!-- Watch -->
+    <string name="incoming_calls">INCOMING · %1$s</string>
+    <string name="no_calls_yet">No calls yet. They appear here as soon as an assistant makes one.</string>
+    <string name="tools">Tools</string>
+    <string name="tools_locked">no longer available: %1$s</string>
+    <string name="approval_title">The agent wants to %1$s</string>
+    <string name="approval_text">One-time and final. The agent must ask again after you decide.</string>
     <string name="approval_allow">Allow</string>
     <string name="approval_decline">Keep digging</string>
+
+    <!-- Play -->
+    <string name="paused_text">Paused. The room is hidden until you resume.</string>
+    <string name="hint_button">Hint · −%1$d</string>
+    <string name="same_as">same as inspect(\"%1$s\")</string>
+    <string name="pick_up">Pick up</string>
+    <string name="set_to">Set to</string>
+    <string name="use_here">Use an item here</string>
+    <string name="combine_with">Combine with</string>
+    <string name="keypad">Keypad code</string>
+    <string name="enter_code">Enter</string>
+    <string name="riddle_answer">Answer to the riddle</string>
+    <string name="give_answer">Answer</string>
+    <string name="open_door">Open the door</string>
+    <string name="go_to">Go to: %1$s</string>
+    <string name="escape">Escape</string>
+
+    <!-- Tool inspector -->
+    <string name="tools_title">AppFunctions</string>
+    <string name="tools_subtitle">Live from Android · same tools for every room · %1$d of %2$d on</string>
+    <string name="tools_missing">Android hasn\'t listed the functions yet. That can take a moment after installing.</string>
+    <string name="tool_enabled">enabled</string>
+    <string name="tool_just_unlocked">just unlocked</string>
+    <string name="tool_disabled">disabled</string>
+
+    <!-- Results, replay and history -->
+    <string name="escaped">Escaped</string>
+    <string name="abandoned">Abandoned</string>
+    <string name="agent_run">agent run</string>
+    <string name="your_run">your run</string>
+    <string name="moments">Moments worth replaying</string>
+    <string name="moment_recovery">%1$s failed: “%2$s” Then %3$s worked.</string>
+    <string name="moment_quick_use">Used %1$s() %2$s after it became available.</string>
+    <string name="moment_hint">Asked for a first hint: “%1$s”</string>
+    <string name="moment_thought">Thought for %1$s, then called %2$s.</string>
+    <string name="replay_trace">Replay the trace</string>
+    <string name="try_another">Try another setting</string>
+    <string name="replay_title">Call %1$d of %2$d</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="show_all">Show all</string>
+    <string name="history_title">Past games</string>
+    <string name="history_empty">No finished games yet.</string>
+    <string name="win_rate">Win rate</string>
+    <string name="win_rate_value">%1$d of %2$d · %3$d%%</string>
+
+    <plurals name="points_short"><item quantity="one">%1$d pt</item><item quantity="other">%1$d pts</item></plurals>
+    <plurals name="points"><item quantity="one">%1$d point</item><item quantity="other">%1$d points</item></plurals>
+    <plurals name="call_count"><item quantity="one">%1$d call</item><item quantity="other">%1$d calls</item></plurals>
+    <plurals name="error_count"><item quantity="one">%1$d error</item><item quantity="other">%1$d errors</item></plurals>
+    <plurals name="tools_unlocked"><item quantity="one">+%1$d tool unlocked</item><item quantity="other">+%1$d tools unlocked</item></plurals>
+    <plurals name="run_count"><item quantity="one">%1$d run</item><item quantity="other">%1$d runs</item></plurals>
+    <plurals name="calls_label"><item quantity="one">tool call</item><item quantity="other">tool calls</item></plurals>
+    <plurals name="moves_label"><item quantity="one">move</item><item quantity="other">moves</item></plurals>
+    <plurals name="errors_label"><item quantity="one">error</item><item quantity="other">errors</item></plurals>
+    <plurals name="unlocks_label"><item quantity="one">tool unlocked</item><item quantity="other">tools unlocked</item></plurals>
+    <plurals name="hints_label"><item quantity="one">hint used</item><item quantity="other">hints used</item></plurals>
 </resources>

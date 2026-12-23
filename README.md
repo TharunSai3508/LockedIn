@@ -2,7 +2,7 @@
 
 An Android puzzle game where every action is an [AppFunction](https://developer.android.com/ai/appfunctions). The app contains no AI model: assistants play it by discovering and calling its functions, and the phone shows each call live.
 
-Status: escape rooms can be played from start to escape through 13 AppFunctions (M3). The app shows a plain control screen until the real screens arrive in M4. See `plan.md` for the full plan and `docs/design/` for the approved screens.
+Status: escape rooms can be played from start to escape, either by an assistant through 13 AppFunctions while you watch, or by tapping (M4). Race mode and cold cases come next. See `plan.md` for the full plan and `docs/design/` for the approved screens.
 
 ## Requirements
 
@@ -49,10 +49,14 @@ Pinned as a set in `gradle/libs.versions.toml`:
 | AppFunctions | 1.0.0 | Needs compileSdk 37 and AGP 9.1+ |
 | Robolectric | 4.18.1 | Tests only. Runs the app tests on the PC, together with `appfunctions-testing` 1.0.0 |
 | Compose BOM | 2026.09.00 | Newest that works with SDK Platform 37.0; later ones need 37.1 |
+| Navigation, Lifecycle, Hilt ViewModel | 2.10.2, 2.11.1, 1.4.0 | Screens and their state |
+| Espresso | 3.7.0 | Tests only. The version Compose asks for fails on Android 16 and newer |
+
+The fonts Space Grotesk, Inter and JetBrains Mono are under the SIL Open Font License; the licences are in `app/src/main/assets/licenses`.
 
 ## Check the AppFunctions by hand
 
-Install the app with `./gradlew :app:installDebug`, open it, pick a room and tap **Start**. Right after installing, Android needs a few seconds to index the functions.
+Install the app with `./gradlew :app:installDebug`, open it, choose **Watch** and tap **Start**. For the classic lab used below, tap the room's seed first, then **Use the classic lab**. Right after installing, Android needs a few seconds to index the functions.
 
 ### With Google's testing agent
 

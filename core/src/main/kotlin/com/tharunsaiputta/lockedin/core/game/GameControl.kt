@@ -1,6 +1,16 @@
 package com.tharunsaiputta.lockedin.core.game
 
+import com.tharunsaiputta.lockedin.game.escape.model.Board
 import kotlinx.coroutines.flow.StateFlow
+
+/** Who plays. */
+enum class GameMode {
+    /** Callers of the app's functions play, and the person watches. */
+    WATCH,
+
+    /** The person plays on the screen. Function calls are refused. */
+    PLAY,
+}
 
 /** Starts and steers games from outside the rules. Everything here is up to the person holding the phone. */
 interface GameControl {
@@ -8,9 +18,9 @@ interface GameControl {
     val status: StateFlow<GameStatus?>
 
     /** Replaces the current game, if any. */
-    suspend fun newGame(setup: GameSetup)
+    suspend fun newGame(setup: GameSetup, mode: GameMode = GameMode.WATCH)
 
-    /** While paused, function calls are rejected at once. */
+    /** While paused, moves are rejected at once and the time stands still. */
     suspend fun pause()
 
     suspend fun resume()
@@ -19,17 +29,16 @@ interface GameControl {
 /** A snapshot of the current game. It holds nothing that a player couldn't know. */
 data class GameStatus(
     val setup: GameSetup,
+    val mode: GameMode,
     val venue: String,
-    val roomName: String,
-    /** Counts from 1. */
-    val roomNumber: Int,
-    val roomCount: Int,
+    val board: Board,
     val score: Int,
-    val isPaused: Boolean,
     val isOver: Boolean,
     /** Names of the functions worth calling right now, such as "openDoor". */
     val availableFunctions: Set<String>,
-    val startedAtMillis: Long,
+    val timer: GameTimer,
     /** The file name of this game's record, once the game is over. */
     val runFile: String?,
-)
+) {
+    val isPaused: Boolean get() = timer.isPaused
+}

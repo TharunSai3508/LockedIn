@@ -82,6 +82,7 @@ object ClassicLab {
             answers = setOf("footsteps", "steps", "footprints"),
             solvedMessage = "The terminal turns green and the hatch unlocks.",
             strongerHint = "Think about what you do, and leave behind, when you walk across sand.",
+            exitName = "vault hatch",
         ),
         hints = hints(),
     )

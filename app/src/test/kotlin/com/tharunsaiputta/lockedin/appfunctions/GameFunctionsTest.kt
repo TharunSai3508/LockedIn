@@ -8,13 +8,15 @@ import androidx.appfunctions.testing.AppFunctionTestRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.tharunsaiputta.lockedin.core.agent.AgentLabelProvider
+import com.tharunsaiputta.lockedin.core.game.GameMode
 import com.tharunsaiputta.lockedin.core.game.GameSetup
 import com.tharunsaiputta.lockedin.core.run.RunExporter
 import com.tharunsaiputta.lockedin.core.run.RunRecord
 import com.tharunsaiputta.lockedin.core.trace.Outcome
 import com.tharunsaiputta.lockedin.core.trace.TraceEvent
-import com.tharunsaiputta.lockedin.di.FunctionSwitchModule
+import com.tharunsaiputta.lockedin.di.AppFunctionManagerModule
 import com.tharunsaiputta.lockedin.game.escape.engine.EscapeEngine
+import com.tharunsaiputta.lockedin.game.escape.engine.GameError
 import com.tharunsaiputta.lockedin.game.escape.gen.Difficulty
 import com.tharunsaiputta.lockedin.game.escape.gen.EscapeGenerator
 import com.tharunsaiputta.lockedin.game.escape.gen.SeedCode
@@ -33,6 +35,7 @@ import com.tharunsaiputta.lockedin.session.ConfirmationGate
 import com.tharunsaiputta.lockedin.session.FunctionGate
 import com.tharunsaiputta.lockedin.session.FunctionSwitch
 import com.tharunsaiputta.lockedin.session.GameSessionRepository
+import com.tharunsaiputta.lockedin.session.RunHistory
 import com.tharunsaiputta.lockedin.session.SavedGameStore
 import com.tharunsaiputta.lockedin.session.SessionCallLog
 import dagger.hilt.android.testing.BindValue
@@ -44,6 +47,7 @@ import java.io.File
 import javax.inject.Inject
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -66,7 +70,7 @@ import org.robolectric.annotation.Config
  * reject illegal moves by itself. `GameOnDeviceTest` checks that Android refuses disabled functions.
  */
 @HiltAndroidTest
-@UninstallModules(FunctionSwitchModule::class)
+@UninstallModules(AppFunctionManagerModule::class)
 @RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class)
 class GameFunctionsTest {
@@ -77,7 +81,9 @@ class GameFunctionsTest {
     @get:Rule(order = 1) val appFunctions = AppFunctionTestRule(context)
 
     @BindValue @JvmField
-    val functionSwitch: FunctionSwitch = SystemFunctionSwitch(context.packageName) { appFunctions.getAppFunctionManager() }
+    val managerSource = AppFunctionManagerSource { appFunctions.getAppFunctionManager() }
+
+    @Inject lateinit var functionSwitch: FunctionSwitch
 
     @Inject lateinit var sessions: GameSessionRepository
 
@@ -92,6 +98,8 @@ class GameFunctionsTest {
     @Inject lateinit var labels: AgentLabelProvider
 
     @Inject lateinit var runs: RunExporter
+
+    @Inject lateinit var history: RunHistory
 
     private val caller by lazy { FunctionCaller(appFunctions.getAppFunctionManager(), context.packageName) }
 
@@ -211,7 +219,7 @@ class GameFunctionsTest {
         }
         assertNull(confirmations.pending.value, "An illegal escape must not ask the player for approval")
         val status = assertNotNull(sessions.status.value)
-        assertEquals("The study" to 100, status.roomName to status.score)
+        assertEquals("The study" to 100, status.board.roomName to status.score)
         assertFalse(status.isOver)
     }
 
@@ -234,6 +242,8 @@ class GameFunctionsTest {
         val error = assertIs<AppFunctionNotSupportedException>(caller.fail(ENTER_CODE, "0000"))
         assertEquals("Game paused, try again shortly.", error.errorMessage)
         assertEquals(100, sessions.status.value?.score)
+        val outcome = assertIs<TraceEvent.Call>(callLog.events.value.single()).outcome
+        assertEquals(Outcome.Reason.TRY_LATER, assertIs<Outcome.Failure>(outcome).reason)
         sessions.resume()
         assertEquals(95, caller.call(ENTER_CODE, "0000").getInt("score"))
     }
@@ -270,6 +280,28 @@ class GameFunctionsTest {
         assertEquals("The way out is still locked.", caller.fail(ESCAPE).errorMessage)
     }
 
+    @Test
+    fun `callers and the person can't move in each other's games`() = runBlocking<Unit> {
+        sessions.newGame(GameSetup.ClassicLab, GameMode.PLAY)
+        val refused = assertIs<AppFunctionNotSupportedException>(caller.fail(ENTER_CODE, "0000"))
+        assertEquals("The player is playing this game alone.", refused.errorMessage)
+        assertEquals(emptyList(), callLog.events.value)
+
+        // The person's progress doesn't switch functions, and their escape needs no approval.
+        sessions.tap(ENTER_CODE) { it.enterCode("7419") }
+        assertContains(assertNotNull(sessions.status.value).availableFunctions, "openDoor")
+        assertEquals(EscapeAction.alwaysAvailable, caller.enabledActions())
+        sessions.tap(OPEN_DOOR) { it.openDoor() }
+        sessions.tap(MOVE_TO) { it.moveTo("vault") }
+        sessions.tap(ANSWER_RIDDLE) { it.answerRiddle("footsteps") }
+        assertEquals("You escaped with 100 points.", sessions.tap(ESCAPE) { it.escape() }.message)
+        assertEquals(GameMode.PLAY to "You", history.all().single().run.let { it.mode to it.agentLabel })
+
+        sessions.newGame(GameSetup.ClassicLab)
+        assertFailsWith<GameError.NotAllowed> { sessions.tap(ENTER_CODE) { it.enterCode("0000") } }
+        assertEquals(100, sessions.status.value?.score)
+    }
+
     // --- Records and saved games -----------------------------------------------------------------------------------
 
     @Test
@@ -297,7 +329,7 @@ class GameFunctionsTest {
 
         val callLogAfter = SessionCallLog()
         val confirmationsAfter = ConfirmationGate(kotlin.time.TimeSource.Monotonic)
-        val after = GameSessionRepository(store, gate, confirmationsAfter, callLogAfter, labels, runs)
+        val after = GameSessionRepository(context, store, gate, confirmationsAfter, callLogAfter, labels, runs)
         assertNull(after.status.value)
         after.load()
         assertEquals(sessions.status.value, after.status.value)
@@ -354,6 +386,10 @@ class GameFunctionsTest {
         assertEquals(2, directory.list().orEmpty().size)
         val abandoned = directory.list().orEmpty().map { readRun(directory, it) }.single { it.ending != escaped.ending }
         assertEquals(RunRecord.Ending.ABANDONED to 1, abandoned.ending to abandoned.events.size)
+
+        File(directory, "run-1.json").writeText("{ not json")
+        assertEquals(listOf(abandoned, escaped), history.all().map { it.run }, "Newest first, without the broken one")
+        assertNull(history.find("gone.json"))
     }
 
     // --- Helpers ---------------------------------------------------------------------------------------------------
@@ -363,7 +399,7 @@ class GameFunctionsTest {
 
     /** What the app would hold after Android closed it and started it again. */
     private suspend fun restarted() = GameSessionRepository(
-        store, gate, ConfirmationGate(kotlin.time.TimeSource.Monotonic), SessionCallLog(), labels, runs,
+        context, store, gate, ConfirmationGate(kotlin.time.TimeSource.Monotonic), SessionCallLog(), labels, runs,
     ).also { it.load() }
 
     private suspend fun allowEscape() {

@@ -7,7 +7,10 @@ import androidx.appfunctions.AppFunctionElementNotFoundException
 import androidx.appfunctions.AppFunctionInvalidArgumentException
 import androidx.appfunctions.AppFunctionManager
 import androidx.appfunctions.AppFunctionNotSupportedException
-import androidx.test.core.app.ActivityScenario
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.tharunsaiputta.lockedin.LockedInApplication
@@ -18,7 +21,6 @@ import com.tharunsaiputta.lockedin.game.escape.gen.Difficulty
 import com.tharunsaiputta.lockedin.game.escape.gen.EscapeGenerator
 import com.tharunsaiputta.lockedin.game.escape.gen.SeedCode
 import com.tharunsaiputta.lockedin.game.escape.model.EscapeAction
-import com.tharunsaiputta.lockedin.session.ConfirmationGate
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -30,15 +32,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Plays through Android's own AppFunction manager. An app may always call its own functions. */
 @RunWith(AndroidJUnit4::class)
 class GameOnDeviceTest {
+    @get:Rule val screen = createAndroidComposeRule<MainActivity>()
+
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val sessions = (context as LockedInApplication).sessions
-    private val confirmations = confirmationsOfTheApp()
     private val caller = FunctionCaller(assertNotNull(AppFunctionManager.getInstance(context)), context.packageName)
 
     /** Android indexes the functions a moment after the app is installed. */
@@ -55,13 +59,14 @@ class GameOnDeviceTest {
         val generated = EscapeGenerator().generate(setup.seed, setup.venueId, setup.difficulty)
         val engine = EscapeEngine(generated.game)
         sessions.newGame(setup)
+        tap("Continue")
         assertEquals(EscapeAction.alwaysAvailable, caller.enabledActions())
 
         val times = mutableListOf<Duration>()
         for (move in generated.solution.moves) {
             if (move.action == EscapeAction.ESCAPE) {
                 assertContains(caller.fail(EscapeAction.ESCAPE).errorMessage.orEmpty(), "Waiting for the player")
-                confirmations.allow(assertNotNull(confirmations.pending.value))
+                tap("Allow")
             }
             val expected = move.play(engine)
             times += measureTime {
@@ -83,7 +88,7 @@ class GameOnDeviceTest {
         sessions.newGame(GameSetup.ClassicLab)
         assertIs<AppFunctionDisabledException>(caller.fail(EscapeAction.OPEN_DOOR))
 
-        SystemFunctionSwitch(context).setEnabled(EscapeAction.OPEN_DOOR, true)
+        SystemFunctionSwitch(context) { AppFunctionManager.getInstance(context) }.setEnabled(EscapeAction.OPEN_DOOR, true)
         assertIs<AppFunctionNotSupportedException>(caller.fail(EscapeAction.OPEN_DOOR))
 
         sessions.newGame(GameSetup.ClassicLab)
@@ -103,12 +108,10 @@ class GameOnDeviceTest {
         sessions.resume()
     }
 
-    /** The same object that the approval card on the screen uses. */
-    private fun confirmationsOfTheApp(): ConfirmationGate {
-        lateinit var confirmations: ConfirmationGate
-        ActivityScenario.launch(MainActivity::class.java).use { screen ->
-            screen.onActivity { confirmations = it.confirmations }
-        }
-        return confirmations
+    private fun tap(text: String) {
+        val button = hasText(text) and hasClickAction()
+        screen.waitUntil(10_000) { screen.onAllNodes(button).fetchSemanticsNodes().isNotEmpty() }
+        screen.onNode(button).performClick()
+        screen.waitForIdle()
     }
 }

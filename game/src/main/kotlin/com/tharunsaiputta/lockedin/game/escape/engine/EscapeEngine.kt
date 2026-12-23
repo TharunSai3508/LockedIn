@@ -1,6 +1,8 @@
 package com.tharunsaiputta.lockedin.game.escape.engine
 
 import com.tharunsaiputta.lockedin.game.escape.model.ActionResult
+import com.tharunsaiputta.lockedin.game.escape.model.Board
+import com.tharunsaiputta.lockedin.game.escape.model.BoardObject
 import com.tharunsaiputta.lockedin.game.escape.model.Effect
 import com.tharunsaiputta.lockedin.game.escape.model.EscapeAction
 import com.tharunsaiputta.lockedin.game.escape.model.EscapeGame
@@ -13,6 +15,7 @@ import com.tharunsaiputta.lockedin.game.escape.model.InventoryItem
 import com.tharunsaiputta.lockedin.game.escape.model.Item
 import com.tharunsaiputta.lockedin.game.escape.model.ItemDetail
 import com.tharunsaiputta.lockedin.game.escape.model.Named
+import com.tharunsaiputta.lockedin.game.escape.model.ObjectStatus
 import com.tharunsaiputta.lockedin.game.escape.model.Room
 import com.tharunsaiputta.lockedin.game.escape.model.RoomObject
 import com.tharunsaiputta.lockedin.game.escape.model.RoomView
@@ -47,6 +50,41 @@ class EscapeEngine(val game: EscapeGame, startState: EscapeState = EscapeState.s
         state = EscapeState.start(game)
     }
 
+    /** The current room for a screen. Never counts as a move, and still works after the game is over. */
+    fun board(): Board {
+        val view = viewOf(room)
+        return Board(
+            roomName = view.name,
+            roomNumber = view.roomNumber,
+            roomCount = view.roomCount,
+            objects = room.objects.map { BoardObject(it.name, statusOf(it), it.positions, state.controls[it.id]) },
+            items = view.items,
+            inventory = inventory(),
+            exits = view.exits,
+            wantsCode = room.keypad != null && Flags.keypadSolved(room.id) !in state.flags,
+        )
+    }
+
+    private fun statusOf(target: RoomObject): ObjectStatus {
+        val flags = state.flags
+        val door = room.door?.takeIf { normaliseName(it.name) in target.allNames }
+        val finishedUse = game.uses.firstOrNull {
+            it.targetId == target.id && Flags.used(it.itemId, it.targetId) in flags
+        }
+        return when {
+            door != null && Flags.doorOpened(room.id) in flags -> ObjectStatus.OPEN
+            door != null && door.unlockedBy in flags -> ObjectStatus.UNLOCKED
+            door != null -> ObjectStatus.LOCKED
+            target.name == game.riddle.exitName ->
+                if (Flags.RIDDLE_SOLVED in flags) ObjectStatus.UNLOCKED else ObjectStatus.LOCKED
+            game.mechanisms.any { target.id in it.solution && Flags.solved(it.id) in flags } -> ObjectStatus.SET
+            finishedUse != null ->
+                if (finishedUse.effect.reveals.isEmpty()) ObjectStatus.REVEALED else ObjectStatus.OPENED
+            Flags.inspected(target.id) in flags -> ObjectStatus.INSPECTED
+            else -> ObjectStatus.UNSEEN
+        }
+    }
+
     // --- Looking -------------------------------------------------------------------------------------------------
 
     fun lookAround(): RoomView {
@@ -72,8 +110,11 @@ class EscapeEngine(val game: EscapeGame, startState: EscapeState = EscapeState.s
 
     fun getInventory(): List<InventoryItem> {
         requireInProgress()
-        return carriedItems.map { InventoryItem(it.name, it.description, isSpent = it.id in state.spentItems) }
+        return inventory()
     }
+
+    private fun inventory(): List<InventoryItem> =
+        carriedItems.map { InventoryItem(it.name, it.description, isSpent = it.id in state.spentItems) }
 
     // --- Items ---------------------------------------------------------------------------------------------------
 

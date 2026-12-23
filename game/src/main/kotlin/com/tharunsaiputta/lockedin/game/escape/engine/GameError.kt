@@ -13,5 +13,5 @@ sealed class GameError(message: String) : Exception(message) {
     class InvalidInput(message: String) : GameError(message)
 
     /** The move makes sense, but not now. */
-    class NotAllowed(message: String) : GameError(message)
+    open class NotAllowed(message: String) : GameError(message)
 }
