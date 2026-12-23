@@ -67,7 +67,7 @@ Keeping the demo diff additive keeps merges from `main` painless.
 
 - Discuss before writing large chunks of code; raise it if an API or command differs from this plan.
 - **Verify every AppFunctions API signature** (and, on the demo branch, every `cmd app_function` command and flag) against official sources and a real device. Capture real outputs as fixtures (demo branch).
-- App: Kotlin, Jetpack Compose, Hilt, Coroutines + Flow. Bridge (demo branch): Python 3.11+ with the official MCP Python SDK.
+- App: Kotlin, Jetpack Compose, Hilt, Coroutines + Flow. Bridge (demo branch): Python 3.11+ with the official MCP Python SDK 2.x (2.4 or later).
 - `game/` is pure Kotlin (no Android imports). All randomness through one seeded RNG. Same seed + difficulty + venue ⇒ byte-identical game.
 - The app is agent-agnostic. Agent names are display labels only.
 - The Android project is **created from scratch in M0** (there was no existing project). Package name / applicationId: `com.tharunsaiputta.lockedin`. Ask before renaming the package or changing build tooling.
@@ -317,7 +317,7 @@ adb shell "cmd app_function execute-app-function --package <pkg> \
 ```
 Real outputs are kept in `bridge/tests/fixtures/`. Seen on the API 37 emulator (2026-12-23):
 - A result is JSON on standard output, exit code 0. Every value is a list, also single ones. `--brief-yaml` is shorter.
-- An error is one line on **standard output**, exit code 255: `Error executing app function: …AppFunctionException: <message> (code <number>). See logcat for more details.` 1001 = a missing or wrong parameter, 1002 = disabled, 1003 = unknown function or package, 1500 = the app's own "not found". An unknown package lists as `{}`.
+- An error is one line on **standard output**, exit code 255: `Error executing app function: …AppFunctionException: <message> (code <number>). See logcat for more details.` 1001 = a missing or wrong parameter, or one the game rejects, 1002 = disabled, 1003 = unknown function or package, 1500 = the app's own "not found", 3501 = not possible right now (locked, paused, waiting for approval, over). An unknown package lists as `{}`.
 - The list has a runtime `enabled` value (0 or 1) only for functions whose state was ever set, here the 4 gated ones. The others show just `enabledByDefault`. `is-enabled --package … --function …` answers `true` or `false` for any function.
 - A call takes about 1 s. The first one after the device starts took 16 to 26 s, and before that the command answers "User is not unlocked" for a few seconds. `--timeout-duration` is 30 s by default.
 
@@ -333,7 +333,7 @@ Never declares an AppFunction service: the app's single service is `GameAppFunct
 
 ### 6.3 `bridge/lockedin_bridge` (Python)
 - `adb.py`: device selection (`-s`, `ANDROID_SERIAL`), USB or Wi-Fi (`adb pair`, `adb connect`), quoting (`shlex.quote` for the remote shell), timeouts (40 s, just above the command's own 30 s), retries, output parsing with fixture tests.
-- `mcp_server.py` (stdio, any MCP client): on `initialize`, read the client name and send `HELLO` (`--agent-name` overrides). Agent-neutral server instructions: list functions first; only enabled functions work; re-list after unlock/lock; read errors, they contain hints; use `say` to narrate briefly. Tools: `list_app_functions()`, `execute_app_function(function, parameters)` (short or full names), `say(text)`. No game logic.
+- `mcp_server.py` (stdio, any MCP client): at the first tool call, read the client name and send `HELLO` (`--agent-name` overrides). MCP 2026-07-28 has no `initialize` any more, and the first call works with old and new clients. Calls go to the device one at a time. Agent-neutral server instructions: list functions first; only enabled functions work; re-list after unlock/lock; read errors, they contain hints; use `say` to narrate briefly. Tools: `list_app_functions()` (shortened: the raw list is 58 KB), `execute_app_function(function, parameters)` (short or full names), `say(text)`. No game logic, and no access to status, records or solutions.
 - `cli.py` — `lockedin list | call | say | hello | new-game | status | replay | bench`.
 - `replay.py` — re-executes a recorded run through adb on the same seed (no LLM, no network).
 - `bench.py` — `lockedin bench --agent-cmd '<command with {prompt}>' --agent-name … --venue … --difficulty … --seeds 5`: NEW_GAME → run agent → poll status until over/cap → record. Sequential, small batches (subscription limits).
