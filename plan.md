@@ -41,7 +41,7 @@ Keeping the demo diff additive keeps merges from `main` painless.
 | `GameControl` (new game, pause, resume, status snapshot) | used by the UI | called by `BridgeReceiver` / `StatusProvider` |
 | `TraceEvent.Note(text)` | rendered in trace panels; nothing in `main` emits it | the bridge's `say` |
 | `RunExporter` (run JSON for history) | writes to app files | read by replay and bench |
-| `HomeExtras` composable slot | empty | "Connect" pill/link and nav route |
+| `HomeExtras` composable slot (added in M4 with the Home screen) | empty | "Connect" pill/link and nav route |
 
 **Module layout (avoids a circular dependency):**
 - `:game` — pure Kotlin/JVM module: engines, generators, solvers (JVM unit tests).
@@ -58,7 +58,7 @@ Keeping the demo diff additive keeps merges from `main` painless.
 - no `bridge/` dir, no `:demo-hooks` module, no `demo-hooks` in any Gradle file;
 - no `BridgeReceiver`, `StatusProvider`, `lockedin_bridge`, `am broadcast`, `content query` strings in module sources (`:app`, `:core`, `:game`, Gradle files). `README.md` may document the hand-typed `cmd app_function` verification commands;
 - merged release manifest has no exported components except the AppFunction service, the launcher activity and `androidx.profileinstaller.ProfileInstallReceiver` (added by Compose, protected by the system-only `DUMP` permission; allowed by exact name);
-- at most one AppFunction service in the merged release manifest;
+- exactly one AppFunction service, `GameAppFunctionService`, in the merged release and debug manifests;
 - no test/debug AppFunctions (e.g. `ping`) in the release schema.
 
 ---
@@ -102,7 +102,7 @@ game/              (:game, pure Kotlin) rng/ escape/{model,venue,modules,gen,sol
   src/tools/       printRoom (developer tool, never in the app)
 core/              (:core) AgentLabelProvider, GameControl, RunExporter, TraceEvent, IncomingCallLog API, HomeExtra
 app/               (:app)
-  session/         GameSessionRepository, FunctionGate, IncomingCallLog impl, ConfirmationGate, RunHistory (Jetpack Room DB)
+  session/         GameSessionRepository, SavedGameStore, FunctionGate, SessionCallLog, ConfirmationGate, FileRunExporter, RunHistory (M4, Jetpack Room DB)
   appfunctions/    GameAppFunctionService (the only AppFunction service, both games), dto/
   ui/              home/ watch/ race/ tools/ coldcase/ results/ history/ theme/
 docs/design/       screenshots + artboard sources of the approved screens
@@ -216,7 +216,7 @@ Start 100.
 | `enterCode(code: String): ActionResult` | enabled | wrong length → InvalidArgument, no penalty; right length but wrong → −5 |
 | `askForHint(): Hint` | enabled | costs points |
 | `openDoor(): ActionResult` | **disabled** | enabled when the current room's lock is solved; re-gated per room |
-| `moveTo(room: String): RoomView` | **disabled** | enabled after the first door opens |
+| `moveTo(room: String): ActionResult` | **disabled** | enabled after the first door opens |
 | `answerRiddle(answer: String): ActionResult` | **disabled** | enabled in the finale room once the terminal is on; unlimited attempts |
 | `escape(): GameSummary` | **disabled** | enabled when the riddle is solved; one-time, held for confirmation |
 
@@ -256,7 +256,9 @@ abstract class BaseGameAppFunctionService : AppFunctionService() {
 }
 ```
 - KDoc is the only description any caller gets: clear, content-neutral, caller-neutral, short and imperative (works for a voice assistant too).
-- **Hilt + KSP-generated service:** the docs' pattern annotates an abstract base and KSP generates the concrete service. Verify in M3 that `@AndroidEntryPoint` field injection works with that generated subclass. If it doesn't, drop `@AndroidEntryPoint` and get dependencies with `EntryPointAccessors.fromApplication(...)` inside the service.
+- **Hilt + KSP-generated service:** the docs' pattern annotates an abstract base and KSP generates the concrete service. `@AndroidEntryPoint` field injection works with it (verified in M3).
+- KDoc never mentions another function (quality guidelines). The order of play is in `res/xml/app_metadata.xml`.
+- Function ids: `GameAppFunctionService.FUNCTION_ID_…`, e.g. `com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#openDoor`.
 - Manifest per the docs (service with `BIND_APP_FUNCTION_SERVICE`, `android.app.appfunctions.schema` + `android.app.appfunctions.v2` properties, intent filter; `android.app.appfunctions.app_metadata` → `@xml/app_metadata` using `appfn:instructions`).
 - Follow the official **quality guidelines** from the start: `main` is what Google reviews.
 
@@ -264,16 +266,19 @@ abstract class BaseGameAppFunctionService : AppFunctionService() {
 - `isDescribedByKDoc` has no default since 1.0.0-beta01: set it everywhere.
 - Kotlin default params don't apply to agent calls; omitted values arrive as null/0/false/empty.
 - Default implementation runs on the UI thread: every function is `suspend` and switches dispatcher.
-- Map errors to specific `AppFunctionException` subclasses: `AppFunctionElementNotFoundException` (unknown object; message lists what is visible), `AppFunctionInvalidArgumentException`, and a suitable "wrong state / not allowed" subclass for paused games, declined confirmations and calls after game over.
+- Map errors to specific `AppFunctionException` subclasses: `AppFunctionElementNotFoundException` (unknown object; message lists what is visible), `AppFunctionInvalidArgumentException` (input that could never work), and `AppFunctionNotSupportedException` for everything that isn't allowed right now: illegal moves, no game, paused, waiting for approval, declined, game over. There is no "wrong state" exception; this is the closest by its documentation.
 - Normalise input: trim, lowercase, synonyms from the venue skin.
-- `setAppFunctionEnabled` can throw before indexing finishes: retry with backoff.
+- `setAppFunctionEnabled` can throw before indexing finishes: retry with backoff. Each call waits up to 3 s for its changes, so the caller sees them at once.
 - Gating state persists: on every new game, reset all gated functions to DISABLED and switch to the active game's function set.
 - Gating can be bypassed (`cmd app_function set-enabled`): the engine validates every move itself.
+- **Android can kill the app between two calls.** The setup, progress, pause and call log are saved after every call and restored by the next process. A saved game is dropped if an app update changed what its seed builds. A pending approval isn't saved: the caller just asks again.
+- **No game running or game over:** the nine usual functions stay enabled so callers can find the app, and answer "No game is running…" or "This game is over."
 
 ### 5.5 IncomingCallLog, pause, confirmation, labels
-- `traced { }` records timestamp, function, args, result or error, duration, and `AgentLabelProvider.current()`. Feeds trace panels and `RunHistory`; `RunExporter` saves per-run JSON.
+- `GameSessionRepository.call` plays one move at a time and records timestamp, function, args, result or error, duration, and `AgentLabelProvider.current()`. Feeds trace panels and `RunHistory`; `RunExporter` saves per-run JSON.
 - **Pause** (Watch screen): while paused, calls fail fast with "Game paused, try again shortly."
 - **ConfirmationGate (two-step, never holds a call open):** callers may time out on long calls (an on-device assistant certainly can), so don't suspend for a human.
+  0. An illegal call is rejected by the engine before anyone is asked.
   1. First call to `escape()` / `accuse(x)` → show the confirmation card on the phone and fail immediately with "Waiting for the player to approve this. Call it again in a few seconds."
   2. Player taps **Allow** → the same call (same function and arguments) is approved for 2 minutes; the next call executes. **Keep digging** → the next call fails with "The player declined; keep investigating." and the approval is cleared.
   3. A call with different arguments replaces the pending card.
@@ -365,11 +370,12 @@ Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" lin
 **M3 — AppFunctions layer**
 - **First delete the `ping` service** (`app/src/debug`), before adding any game function, so there is never more than one service.
 - `GameAppFunctionService` with the 13 escape tools, per-game function sets, DTOs, exception mapping, FunctionGate, reset, app_metadata, IncomingCallLog, pause, ConfirmationGate, extension points from 0.1.
-- ✅ `appfunctions-testing` tests cover each function, gating, error mapping, and illegal moves rejected by the engine while their function is enabled. Manual check with the testing agent app. Cleanliness check passes.
+- Saved game, so a game survives Android closing the app. A plain temporary control screen (start, pause, approve, list of calls) until M4.
+- ✅ `appfunctions-testing` (Robolectric) tests cover each function, error mapping, pause, approval, restoring, and illegal moves rejected by the engine while their function is enabled. That library ignores whether a function is enabled, so a few tests on a real device or emulator cover Android's own gating and a full playthrough. Manual check with the testing agent app. Cleanliness check passes.
 - ➜ **Create `demo/adb-bridge` from `main` here.**
 
 **M4 — touch UI**
-- Home, Watch, Tool inspector, Results, History.
+- Home (with the `HomeExtras` slot), Watch, Tool inspector, Results, History (with the `RunHistory` database). Replaces the temporary `ui/control` screen.
 - ✅ A human finishes an easy room by tapping; calls from the testing agent app appear live in Watch.
 
 **M5 — race mode**
@@ -490,6 +496,7 @@ Takeaway: build the functions once; who may call them is Android's policy, not y
 - **Two branches**: `main` stays clean and shareable for Google validation; all adb/bridge/demo code lives on `demo/adb-bridge`, merged one way from `main` (2026-12-10).
 
 - M2: riddle terminal switched off until the last lock is solved; venues in `:game` resources, read with `kotlinx.serialization`; `printRoom` is a Gradle task (2026-12-23).
+- M3: `AppFunctionNotSupportedException` for "not now"; `moveTo` returns `ActionResult`; the game is saved after every call; `HomeExtras` and `RunHistory` move to M4; tests split between Robolectric and a device (2026-12-23).
 
 ## 12. References (check before coding)
 

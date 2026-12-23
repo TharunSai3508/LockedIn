@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -18,4 +19,6 @@ android {
 
 dependencies {
     api(project(":game"))
+    api(libs.kotlinx.coroutines.core)
+    api(libs.kotlinx.serialization.json)
 }

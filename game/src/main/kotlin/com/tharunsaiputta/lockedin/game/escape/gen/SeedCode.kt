@@ -1,6 +1,9 @@
 package com.tharunsaiputta.lockedin.game.escape.gen
 
+import kotlinx.serialization.Serializable
+
 /** The seed of a game, shown to players as four hex characters like #4F2A. */
+@Serializable
 @JvmInline
 value class SeedCode(val value: Int) {
     init {

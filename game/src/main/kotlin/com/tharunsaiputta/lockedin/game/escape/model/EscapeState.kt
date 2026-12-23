@@ -1,6 +1,9 @@
 package com.tharunsaiputta.lockedin.game.escape.model
 
+import kotlinx.serialization.Serializable
+
 /** A snapshot of one game in progress. */
+@Serializable
 data class EscapeState(
     val roomId: String,
     val flags: Set<String> = emptySet(),
@@ -27,6 +30,7 @@ data class EscapeState(
 }
 
 /** The score and what went into it. */
+@Serializable
 data class Tally(
     val score: Int = Scoring.START,
     val hintsUsed: Int = 0,

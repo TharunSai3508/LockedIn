@@ -2,7 +2,7 @@
 
 An Android puzzle game where every action is an [AppFunction](https://developer.android.com/ai/appfunctions). The app contains no AI model: assistants play it by discovering and calling its functions, and the phone shows each call live.
 
-Status: the escape room engine, generator and solver work (M2). The AppFunctions come in M3 and the screens in M4. See `plan.md` for the full plan and `docs/design/` for the approved screens.
+Status: escape rooms can be played from start to escape through 13 AppFunctions (M3). The app shows a plain control screen until the real screens arrive in M4. See `plan.md` for the full plan and `docs/design/` for the approved screens.
 
 ## Requirements
 
@@ -24,7 +24,9 @@ Gradle runs on JetBrains Runtime 21, pinned in `gradle/gradle-daemon-jvm.propert
 
 ```bash
 ./gradlew :app:assembleDebug            # debug build
-./gradlew :game:test                    # JVM tests
+./gradlew :game:test                    # engine tests
+./gradlew :app:testDebugUnitTest        # app tests on the PC (Robolectric, Android 16 and 17)
+./gradlew :app:connectedDebugAndroidTest   # plays through Android itself; needs a device, uninstalls the app afterwards
 ./gradlew :game:printRoom --args="4F2A lab medium"   # walkthrough of a generated room (spoilers)
 ./gradlew test connectedAndroidTest     # all tests (needs a device)
 scripts/check_main_clean.sh             # required before every commit on main
@@ -45,27 +47,42 @@ Pinned as a set in `gradle/libs.versions.toml`:
 | Hilt | 2.61 | |
 | kotlinx.serialization | 1.12.0 | Reads the venue files in `:game` |
 | AppFunctions | 1.0.0 | Needs compileSdk 37 and AGP 9.1+ |
+| Robolectric | 4.18.1 | Tests only. Runs the app tests on the PC, together with `appfunctions-testing` 1.0.0 |
 | Compose BOM | 2026.09.00 | Newest that works with SDK Platform 37.0; later ones need 37.1 |
 
 ## Check the AppFunctions by hand
 
-M0 has one temporary function, `ping`, in debug builds only. It is removed in M3.
+Install the app with `./gradlew :app:installDebug`, open it, pick a room and tap **Start**. Right after installing, Android needs a few seconds to index the functions.
 
-The commands below need **Android 16 QPR2 (API 36.1) or newer**. The first Android 16 release (API 36.0) runs AppFunctions but has no `cmd app_function` shell command: it answers "No shell command implementation." Check yours with `adb shell getprop ro.build.version.sdk_full`.
+### With Google's testing agent
+
+Google's [AppFunctions testing agent](https://github.com/android/appfunctions/tree/main/agent) runs on the device and can list and call the functions. Calling them by hand needs no API key.
+
+### With adb
+
+These commands need **Android 16 QPR2 (API 36.1) or newer**. The first Android 16 release (API 36.0) runs AppFunctions but has no `cmd app_function` shell command: it answers "No shell command implementation." Check yours with `adb shell getprop ro.build.version.sdk_full`.
 
 ```bash
-./gradlew :app:installDebug
-
-# List the app's functions. Right after installing, wait a few seconds for Android to index them.
+# List the app's functions.
 adb shell cmd app_function list-app-functions --package com.tharunsaiputta.lockedin
 
-# Call ping. Copy the function id from the list if it differs.
+# Call one.
 adb shell "cmd app_function execute-app-function \
   --package com.tharunsaiputta.lockedin \
-  --function 'com.tharunsaiputta.lockedin.ping.BasePingAppFunctionService#ping' \
-  --parameters '{}'"
+  --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#inspect' \
+  --parameters '{\"target\":\"painting\"}'"
 ```
 
-The result should contain `pong from Locked In`.
+What to expect in the classic lab:
 
-Google's [AppFunctions testing agent](https://github.com/android/appfunctions/tree/main/agent) can list and call the same functions on the device.
+| Call | Result |
+|---|---|
+| `lookAround` `{}` | The study and its objects |
+| `openDoor` `{}` | Android refuses: the function is disabled |
+| `inspect` `{"target":"crowbar"}` | An error that lists what is visible |
+| `enterCode` `{"code":"741"}` | An error: the keypad wants 4 digits |
+| `enterCode` `{"code":"7419"}` | The door unlocks and `openDoor` becomes available |
+| `openDoor` `{}`, `moveTo` `{"room":"vault"}`, `answerRiddle` `{"answer":"footsteps"}` | `escape` becomes available |
+| `escape` `{}` | An error: waiting for approval. Tap **Allow** in the app and call it again |
+
+Each finished game leaves a record in the app's files under `runs/`.

@@ -26,11 +26,17 @@ import com.tharunsaiputta.lockedin.game.escape.model.normaliseName
  * an illegal move, whether or not [availableActions] lists it.
  *
  * Not thread-safe: callers must make one call at a time.
+ *
+ * @param startState where to continue from, for example a saved game. It must belong to [game].
  */
-class EscapeEngine(val game: EscapeGame) {
+class EscapeEngine(val game: EscapeGame, startState: EscapeState = EscapeState.start(game)) {
 
-    var state: EscapeState = EscapeState.start(game)
+    var state: EscapeState = startState
         private set
+
+    init {
+        requireBelongsToGame(startState)
+    }
 
     /** The actions worth offering right now. This is a hint for callers, not a rule check. */
     val availableActions: Set<EscapeAction>
@@ -221,9 +227,14 @@ class EscapeEngine(val game: EscapeGame) {
         }
     }
 
-    fun escape(): GameSummary {
+    /** Throws the error that [escape] would throw, without escaping. Lets a caller ask for approval first. */
+    fun checkCanEscape() {
         requireInProgress()
         if (Flags.RIDDLE_SOLVED !in state.flags) throw GameError.NotAllowed("The way out is still locked.")
+    }
+
+    fun escape(): GameSummary {
+        checkCanEscape()
         state = state.copy(escaped = true)
         return GameSummary("You escaped with ${state.tally.score} points.", state.tally)
     }
@@ -328,6 +339,18 @@ class EscapeEngine(val game: EscapeGame) {
     private fun <T : Named> List<T>.find(name: String): T? {
         val wanted = normaliseName(name)
         return firstOrNull { wanted in it.allNames }
+    }
+
+    private fun requireBelongsToGame(state: EscapeState) {
+        val roomIds = game.rooms.map { it.id }.toSet()
+        val itemIds = game.items.map { it.id }.toSet()
+        val objectIds = game.rooms.flatMap { room -> room.objects.map { it.id } }.toSet()
+        require(state.roomId in roomIds && roomIds.containsAll(state.itemsInRooms.values)) { "Unknown room in state" }
+        require(itemIds.containsAll(state.inventory + state.spentItems + state.itemsInRooms.keys)) { "Unknown item in state" }
+        require(objectIds.containsAll(state.controls.keys)) { "Unknown control in state" }
+        require(state.hintLevels.all { (step, level) -> level in 0..(game.hints.getOrNull(step)?.levels?.size ?: -1) }) {
+            "Unknown hint in state"
+        }
     }
 
     private fun requireInProgress() {

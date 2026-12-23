@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Locked In</string>
-    <string name="app_functions_description">Play escape rooms and detective cases.</string>
-    <string name="placeholder_status">Project setup complete. The game arrives in a later phase.</string>
+    <string name="app_functions_description">Play escape rooms.</string>
+    <string name="default_agent_label">On-device assistant</string>
+
+    <!-- The temporary control screen. M4 replaces it. -->
+    <string name="seed">Seed</string>
+    <string name="shuffle_seed">Shuffle</string>
+    <string name="start_game">Start</string>
+    <string name="pause_game">Pause</string>
+    <string name="resume_game">Resume</string>
+    <string name="no_game">No game is running.</string>
+    <string name="game_over">This game is over.</string>
+    <string name="game_status">%1$s · %2$s · room %3$d of %4$d · %5$d points</string>
+    <string name="incoming_calls">Incoming calls</string>
+    <string name="approval_question">Let the assistant finish the game with %1$s?</string>
+    <string name="approval_allow">Allow</string>
+    <string name="approval_decline">Keep digging</string>
 </resources>

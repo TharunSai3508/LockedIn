@@ -22,17 +22,18 @@ Android game where every action is an AppFunction. No LLM in the app: external a
 - Package / applicationId: `com.tharunsaiputta.lockedin`. Gradle runs on Android Studio's JDK 21; Java target 17. Pinned versions: plan §1.
 - Kotlin, Compose, Hilt, Coroutines/Flow. Modules: `:game` (pure Kotlin, no Android), `:core` (interfaces), `:app`; `:demo-hooks` only on the demo branch.
 - All randomness via the seeded RNG. Same seed ⇒ identical game.
-- **One AppFunction service only**: `GameAppFunctionService` in `:app` serves both games (Android allows one per app before API 37). The active game decides which function set is enabled. The M0 `ping` service in `app/src/debug` must be deleted before any game function is added in M3.
+- **One AppFunction service only**: `GameAppFunctionService` in `:app` serves both games (Android allows one per app before API 37). The active game decides which function set is enabled.
 - **The engine is authoritative**: it validates every move even if the function is enabled (`cmd app_function set-enabled` can bypass gating). Gating is only a discovery hint.
 - Scoring (plan §3.5): code of wrong length = InvalidArgument, no penalty; right length but wrong = −5; riddle attempts unlimited, −5 each, stronger hint after 3 wrong.
 - UI wording on `main` is neutral: never mention adb or a laptop.
-- AppFunctions: `isDescribedByKDoc = true` everywhere; `suspend` + switch dispatcher; specific `AppFunctionException` subclasses; KDoc content-neutral and caller-neutral; reset gated functions on every new game.
+- AppFunctions: `isDescribedByKDoc = true` everywhere; `suspend` + switch dispatcher; specific `AppFunctionException` subclasses ("not now" = `AppFunctionNotSupportedException`); KDoc content-neutral and caller-neutral, and never mentions another function (call order goes in `app_metadata.xml`); reset gated functions on every new game.
+- The game is saved after every call and restored when Android restarts the process: keep new game state in `SavedGame`.
 - Confirmation for `escape`/`accuse` is two-step (plan §5.5); never hold a call open.
 - Match the design tokens in plan §7.
 
 ## Commands
 - Build: `./gradlew :app:assembleDebug`
-- JVM tests: `./gradlew :game:test`
+- Engine tests: `./gradlew :game:test`; app tests on the PC (Robolectric): `./gradlew :app:testDebugUnitTest`; on a device: `./gradlew :app:connectedDebugAndroidTest` (uninstalls the app afterwards)
 - Walkthrough of a seed: `./gradlew :game:printRoom --args="4F2A lab medium"`
 - All tests: `./gradlew test connectedAndroidTest`
 - Clean check (main): `scripts/check_main_clean.sh`
