@@ -21,8 +21,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tharunsaiputta.lockedin.R
-import com.tharunsaiputta.lockedin.core.game.GameMode
+import com.tharunsaiputta.lockedin.core.game.Player
 import com.tharunsaiputta.lockedin.core.run.RunRecord
+import com.tharunsaiputta.lockedin.game.escape.model.Progress
+import com.tharunsaiputta.lockedin.game.escape.model.Scoring
 import com.tharunsaiputta.lockedin.ui.components.MainButton
 import com.tharunsaiputta.lockedin.ui.components.Page
 import com.tharunsaiputta.lockedin.ui.components.Panel
@@ -33,7 +35,12 @@ import com.tharunsaiputta.lockedin.ui.theme.Palette
 import com.tharunsaiputta.lockedin.ui.theme.Type
 
 @Composable
-fun ResultsScreen(onReplay: () -> Unit, onHome: () -> Unit, model: ResultsViewModel = hiltViewModel()) {
+fun ResultsScreen(
+    onReplay: () -> Unit,
+    onOpenRival: (runFile: String) -> Unit,
+    onHome: () -> Unit,
+    model: ResultsViewModel = hiltViewModel(),
+) {
     val loaded by model.results.collectAsStateWithLifecycle()
     Page {
         val results = loaded ?: return@Page
@@ -43,6 +50,7 @@ fun ResultsScreen(onReplay: () -> Unit, onHome: () -> Unit, model: ResultsViewMo
         ) {
             Heading(results)
             Statistics(results)
+            RaceResult(results, onOpenRival)
             if (results.moments.isNotEmpty()) MomentList(results.moments)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MainButton(stringResource(R.string.replay_trace), onReplay, Modifier.fillMaxWidth())
@@ -55,12 +63,11 @@ fun ResultsScreen(onReplay: () -> Unit, onHome: () -> Unit, model: ResultsViewMo
 @Composable
 private fun Heading(results: Results) {
     val run = results.run
-    val hasEscaped = run.ending == RunRecord.Ending.ESCAPED
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            stringResource(if (hasEscaped) R.string.escaped else R.string.abandoned).uppercase(),
+            stringResource(endingLabel(run.ending)).uppercase(),
             style = Type.Eyebrow,
-            color = if (hasEscaped) Palette.Success else Palette.Muted,
+            color = endingColor(run.ending),
         )
         Text(
             formatTime(results.playedMillis),
@@ -68,7 +75,7 @@ private fun Heading(results: Results) {
             style = Type.Display,
             color = Palette.Text,
         )
-        val player = stringResource(if (run.mode == GameMode.PLAY) R.string.your_run else R.string.agent_run)
+        val player = stringResource(if (run.player == Player.PERSON) R.string.your_run else R.string.agent_run)
         val points = pluralStringResource(R.plurals.points, run.tally.score, run.tally.score)
         Text("${results.venue} · $player · $points", style = Type.Body, color = Palette.Muted)
     }
@@ -79,23 +86,67 @@ private fun Statistics(results: Results) {
     val hints = results.run.tally.hintsUsed
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val calls = if (results.run.mode == GameMode.PLAY) R.plurals.moves_label else R.plurals.calls_label
+            val calls = if (results.run.player == Player.PERSON) R.plurals.moves_label else R.plurals.calls_label
             Statistic(results.callCount, calls, Palette.Text, Modifier.weight(1f))
             Statistic(results.errorCount, R.plurals.errors_label, Palette.Error, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Statistic(results.unlockCount, R.plurals.unlocks_label, Palette.Human, Modifier.weight(1f))
-            Statistic(hints, R.plurals.hints_label, Palette.Agent, Modifier.weight(1f))
+            val label = if (hints == 0) R.plurals.hints_label else R.plurals.hints_cost_label
+            Statistic(hints, label, Palette.Agent, Modifier.weight(1f), hints * Scoring.HINT)
         }
     }
 }
 
 @Composable
-private fun Statistic(value: Int, label: Int, color: Color, modifier: Modifier) {
+private fun Statistic(value: Int, label: Int, color: Color, modifier: Modifier, cost: Int = 0) {
     Panel(modifier.semantics(mergeDescendants = true) {}) {
         Text(value.toString(), style = Type.Number, color = color)
-        Text(pluralStringResource(label, value), style = Type.Small, color = Palette.Muted)
+        Text(pluralStringResource(label, value, cost), style = Type.Small, color = Palette.Muted)
     }
+}
+
+/** Both sides of a race, the winner first. */
+@Composable
+private fun RaceResult(results: Results, onOpenRival: (runFile: String) -> Unit) {
+    val run = results.run
+    val rival = run.rival ?: return
+    val own = Side(run.agentLabel, run.player, run.ending, run.progress)
+    val other = Side(rival.label, if (run.player == Player.AGENT) Player.PERSON else Player.AGENT, rival.ending, rival.progress)
+    Panel(Modifier.fillMaxWidth()) {
+        SectionLabel(stringResource(R.string.race_result))
+        for (side in listOf(own, other).sortedByDescending { it.ending == RunRecord.Ending.ESCAPED }) {
+            Row(Modifier.semantics(mergeDescendants = true) {}) {
+                val color = if (side.player == Player.PERSON) Palette.Human else Palette.Agent
+                Text(side.label, Modifier.weight(1f), style = Type.Button, color = color)
+                if (side.ending == RunRecord.Ending.ESCAPED) {
+                    val time = formatTime(results.playedMillis)
+                    Text(stringResource(R.string.race_won, time), style = Type.Code, color = Palette.Text)
+                } else {
+                    side.progress?.let {
+                        Text(stringResource(R.string.steps, it.done, it.total), style = Type.Code, color = Palette.Muted)
+                    }
+                }
+            }
+        }
+        rival.file?.let { file ->
+            PlainButton(stringResource(R.string.race_other_side), { onOpenRival(file) }, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+private class Side(val label: String, val player: Player, val ending: RunRecord.Ending, val progress: Progress?)
+
+fun endingLabel(ending: RunRecord.Ending): Int = when (ending) {
+    RunRecord.Ending.ESCAPED -> R.string.escaped
+    RunRecord.Ending.LOST -> R.string.lost
+    RunRecord.Ending.ABANDONED -> R.string.abandoned
+}
+
+fun endingColor(ending: RunRecord.Ending): Color = when (ending) {
+    RunRecord.Ending.ESCAPED -> Palette.Success
+    RunRecord.Ending.LOST -> Palette.Error
+    RunRecord.Ending.ABANDONED -> Palette.Muted
 }
 
 @Composable

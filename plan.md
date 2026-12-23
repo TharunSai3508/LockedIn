@@ -168,7 +168,7 @@ Module counts include the final riddle.
 
 ### 3.4 Seeds and runs
 - Seed shown as 4 hex chars (`#4F2A`). Home: Easy/Medium/Hard + shuffle; tap or long-press the seed to type one or to pick the classic lab.
-- Race mode: one seed for both players.
+- Race mode: one seed for both players, each with an engine of their own. The first one out wins and ends the race for both; scores don't decide it.
 - `RunHistory` keeps every run as a JSON file with the player's label ("You" for a person); History shows win rate per label and difficulty. An abandoned run counts as not won.
 - Curated game `classic_lab` (painting → key → drawer → UV torch → rainbow → 7419 → vault riddle) stays fixed for rehearsals.
 
@@ -277,6 +277,9 @@ abstract class BaseGameAppFunctionService : AppFunctionService() {
 
 ### 5.5 IncomingCallLog, pause, confirmation, labels
 - A game is either **Watch** (callers play) or **Play** (a person plays). In a Play game, function calls fail with "The player is playing this game alone.", leave no trace, and the four gated functions stay off. A person's own escape needs no approval.
+- A **Race** has two engines, two call logs and one clock. It waits, with the room hidden, until the agent's first call or a tap on "Start now". The four gated functions follow the agent's engine only. After the end, the loser's calls fail with "This race is over. The player got out first."
+- **Starting a race approves the agent's escape in it**, because the person would otherwise be asked to approve their own defeat. Home and the waiting screen say so.
+- In a race, everything in `GameStatus` but `race` is the person's side. Never hand it to the agent (matters for the demo branch's `StatusProvider`).
 - The timer stops during a pause. Calls refused because of a pause or a missing approval are logged as "try later", not as errors.
 - `GameSessionRepository.call` plays one move at a time and records timestamp, function, args, result or error, duration, and `AgentLabelProvider.current()`. Feeds trace panels and `RunHistory`; `RunExporter` saves per-run JSON.
 - **Pause** (Watch screen): while paused, calls fail fast with "Game paused, try again shortly."
@@ -348,10 +351,10 @@ Screens on `main`:
 1. **Home**: agent status pill (on `main`: "Waiting for an assistant" → "On-device assistant" after the first call; not a link), game, venue, mode, difficulty + seed + shuffle, Start, Tool inspector link, link to past games, `HomeExtra` slot. While a game is running, a card to continue it. Cold case says "Coming later" until M6.
 2. **Watch**: header (room, venue, seed, room n of m, timer, score) · room card · incoming calls panel labelled with the agent label (calls, results, notes, unlock/lock banners) · approval card for `escape` · Pause / Restart (asks first) / Tools. The room shows only what the player can know, so nothing is marked "clue found".
 3. **Play** (M4) — the Race layout without the agent: tappable room, card for the selected thing, keypad, riddle, hint. While paused, the room is hidden.
-   **Race** (M5): progress bars (You / Agent), tappable room, action sheet, live agent ticker, same seed for both.
+   **Race** (M5): the Play screen plus progress bars (You / Agent, in hint steps) and a live agent ticker. The ticker hides codes, riddle answers, settings, results, notes and the arguments of failed calls; the replay shows everything afterwards.
 4. **Tool inspector**: live list (13 escape / 6 case), enabled / just unlocked / disabled.
 5. **Cold case**: suspects, evidence, incoming calls, confirmation card (two-step, 5.5).
-6. **Results** (moments are picked by fixed rules, no AI; "Replay the trace" steps through the recorded calls) and **History**.
+6. **Results** (moments are picked by fixed rules, no AI; "Replay the trace" steps through the recorded calls; a race adds both sides and a link to the other side's run) and **History** (one record per side of a race; losing counts as not won).
 
 Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" linking to Connect, an "Agent" button on Watch.
 
@@ -383,7 +386,7 @@ Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" lin
 - ✅ A human finishes an easy room by tapping; calls from outside the app appear live in Watch.
 
 **M5 — race mode**
-- Adds a Race card to Home and reuses the Play layout.
+- Adds a Race card to Home (Watch / Race / Play) and reuses the Play layout.
 - ✅ Human and an agent session play the same seed without sharing state (agent side verified on the demo branch after merge).
 
 **M6 — cold cases**
@@ -503,6 +506,7 @@ Takeaway: build the functions once; who may call them is Android's policy, not y
 - M2: riddle terminal switched off until the last lock is solved; venues in `:game` resources, read with `kotlinx.serialization`; `printRoom` is a Gradle task (2026-12-23).
 - M3: `AppFunctionNotSupportedException` for "not now"; `moveTo` returns `ActionResult`; the game is saved after every call; `HomeExtras` and `RunHistory` move to M4; tests split between Robolectric and a device (2026-12-23).
 - M4: a Play mode for one person, which Race builds on; no Room database, History reads the run files; the engine offers a read-only `board()` for the screen (2026-12-23).
+- M5: a race waits for the agent's first call, needs no approval for the agent's escape, and leaves one record per side; the ticker shows nothing that would give an answer away (2026-12-23).
 
 ## 12. References (check before coding)
 

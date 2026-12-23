@@ -2,7 +2,7 @@
 
 An Android puzzle game where every action is an [AppFunction](https://developer.android.com/ai/appfunctions). The app contains no AI model: assistants play it by discovering and calling its functions, and the phone shows each call live.
 
-Status: escape rooms can be played from start to escape, either by an assistant through 13 AppFunctions while you watch, or by tapping (M4). Race mode and cold cases come next. See `plan.md` for the full plan and `docs/design/` for the approved screens.
+Status: escape rooms can be played from start to escape, either by an assistant through 13 AppFunctions while you watch, by tapping, or by both in a race (M5). Cold cases come next. See `plan.md` for the full plan and `docs/design/` for the approved screens.
 
 ## Requirements
 

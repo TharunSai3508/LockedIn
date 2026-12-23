@@ -51,7 +51,8 @@ class FunctionCaller(private val manager: AppFunctionManager, private val packag
     private suspend fun success(action: EscapeAction, vararg arguments: String): AppFunctionData {
         val response = execute(action, *arguments)
         if (response is ExecuteAppFunctionResponse.Error) {
-            throw AssertionError("${action.functionName}(${arguments.joinToString()}) failed", response.error)
+            // Only the text: Gradle hangs if a failure holds an exception that it can't pass between processes.
+            throw AssertionError("${action.functionName}(${arguments.joinToString()}) failed: ${response.error}")
         }
         return assertIs<ExecuteAppFunctionResponse.Success>(response).returnValue
     }

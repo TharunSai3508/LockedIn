@@ -10,6 +10,7 @@ import com.tharunsaiputta.lockedin.core.ui.HomeExtra
 import com.tharunsaiputta.lockedin.ui.history.HistoryScreen
 import com.tharunsaiputta.lockedin.ui.home.HomeScreen
 import com.tharunsaiputta.lockedin.ui.play.PlayScreen
+import com.tharunsaiputta.lockedin.ui.race.RaceScreen
 import com.tharunsaiputta.lockedin.ui.results.ReplayScreen
 import com.tharunsaiputta.lockedin.ui.results.ResultsScreen
 import com.tharunsaiputta.lockedin.ui.tools.ToolsScreen
@@ -27,6 +28,9 @@ sealed interface Route {
 
     @Serializable
     data object Play : Route
+
+    @Serializable
+    data object Race : Route
 
     @Serializable
     data object Tools : Route
@@ -67,7 +71,15 @@ fun LockedInApp(extras: Set<HomeExtra>) {
         composable<Route.Home> {
             HomeScreen(
                 extras = sortedExtras,
-                onOpenGame = { mode -> navigation.open(if (mode == GameMode.WATCH) Route.Watch else Route.Play) },
+                onOpenGame = { mode ->
+                    navigation.open(
+                        when (mode) {
+                            GameMode.WATCH -> Route.Watch
+                            GameMode.PLAY -> Route.Play
+                            GameMode.RACE -> Route.Race
+                        },
+                    )
+                },
                 onOpenExtra = openExtra,
                 onOpenTools = { navigation.open(Route.Tools) },
                 onOpenHistory = { navigation.open(Route.History) },
@@ -83,13 +95,21 @@ fun LockedInApp(extras: Set<HomeExtra>) {
             )
         }
         composable<Route.Play> { PlayScreen(onBack = goBack, onFinished = showResults) }
+        composable<Route.Race> { RaceScreen(onBack = goBack, onFinished = showResults) }
         composable<Route.Tools> { ToolsScreen(onBack = { navigation.popBackStack() }) }
         composable<Route.History> {
             HistoryScreen(onBack = goBack, onOpenRun = { navigation.open(Route.Results(it)) })
         }
         composable<Route.Results> { entry ->
             val file = entry.arguments?.getString(Route.RUN_FILE).orEmpty()
-            ResultsScreen(onReplay = { navigation.open(Route.Replay(file)) }, onHome = goBack)
+            ResultsScreen(
+                onReplay = { navigation.open(Route.Replay(file)) },
+                // Takes the place of this side, so that Back doesn't go through both.
+                onOpenRival = { rival ->
+                    navigation.navigate(Route.Results(rival)) { popUpTo<Route.Results> { inclusive = true } }
+                },
+                onHome = goBack,
+            )
         }
         composable<Route.Replay> { ReplayScreen(onBack = { navigation.popBackStack() }) }
         composable<Route.Extra> { entry ->

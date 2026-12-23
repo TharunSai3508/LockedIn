@@ -40,6 +40,7 @@ import com.tharunsaiputta.lockedin.ui.components.PlainButton
 import com.tharunsaiputta.lockedin.ui.components.RestartButton
 import com.tharunsaiputta.lockedin.ui.components.RoomGrid
 import com.tharunsaiputta.lockedin.ui.components.TracePanel
+import com.tharunsaiputta.lockedin.ui.components.isWide
 import com.tharunsaiputta.lockedin.ui.theme.Palette
 import com.tharunsaiputta.lockedin.ui.theme.Type
 
@@ -77,7 +78,7 @@ fun WatchScreen(
                 val question: @Composable () -> Unit = {
                     approval?.let { ApprovalCard(it, onAllow = { model.allow(it) }, onDecline = { model.decline(it) }) }
                 }
-                if (maxWidth > maxHeight * WIDE) {
+                if (isWide()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(
                             Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -104,9 +105,6 @@ fun WatchScreen(
         }
     }
 }
-
-/** How much wider than high the space must be to put the room and the calls side by side. */
-private const val WIDE = 1.3f
 
 @Composable
 private fun RoomCard(status: GameStatus, events: List<TraceEvent>) {

@@ -26,6 +26,7 @@ import com.tharunsaiputta.lockedin.core.game.GameSetup
 import com.tharunsaiputta.lockedin.core.trace.Outcome
 import com.tharunsaiputta.lockedin.core.trace.TraceEvent
 import com.tharunsaiputta.lockedin.di.AppFunctionManagerModule
+import com.tharunsaiputta.lockedin.game.escape.engine.EscapeEngine
 import com.tharunsaiputta.lockedin.game.escape.gen.Difficulty
 import com.tharunsaiputta.lockedin.game.escape.gen.EscapeGenerator
 import com.tharunsaiputta.lockedin.game.escape.gen.SeedCode
@@ -42,6 +43,7 @@ import javax.inject.Inject
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
@@ -169,6 +171,80 @@ class ScreensTest {
         screen.onNode(hasText("inspect(target)")).assertIsDisplayed()
     }
 
+    // --- A race ----------------------------------------------------------------------------------------------------
+
+    @Test
+    fun `a race opens with the agent's first call and never shows what would help`() {
+        start("lab", Difficulty.EASY, GameMode.RACE)
+        waitForText("Waiting for the agent")
+        assertNotShown("Keypad")
+        assertNotShown("The generator room")
+
+        val moves = solution("lab", Difficulty.EASY)
+        val secrets = moves.filter { it.action == EscapeAction.ENTER_CODE || it.action == EscapeAction.ANSWER_RIDDLE }
+            .map { it.arguments.single() }
+        assertEquals(2, secrets.size)
+        for (move in moves.dropLast(1)) {
+            val field = if (move.action == EscapeAction.INSPECT) "description" else "message"
+            val answer = assertNotNull(runBlocking { caller.play(move) }.getString(field))
+            waitForText("${move.action.functionName}(", substring = true)
+            (secrets + answer).forEach { assertNotShown(it, substring = true) }
+        }
+        waitForText("Race · The generator room")
+        waitForText("enterCode(•••)")
+        waitForText("answerRiddle(•••)")
+        waitForText("3 / 4 steps")
+        waitForText("0 / 4 steps")
+
+        runBlocking { caller.call(EscapeAction.ESCAPE) }
+        waitForText("ESCAPED")
+        waitForText("Abandoned lab · agent run · 100 points")
+        waitForText(" · won", substring = true)
+        waitForText("0 / 4 steps")
+    }
+
+    @Test
+    fun `a person wins a race by tapping`() {
+        start("lab", Difficulty.EASY, GameMode.RACE)
+        tap("Start now")
+        runBlocking { caller.fail(EscapeAction.PICK_UP, "crowbar") }
+        waitForText("pickUp(•••)")
+        val engine = EscapeEngine(EscapeGenerator().generate(SeedCode(SEED), "lab", Difficulty.EASY).game)
+        for (move in solution("lab", Difficulty.EASY)) {
+            tapMove(move, ::tapWhenShown)
+            val expected = move.play(engine)
+            if (move.action != EscapeAction.ESCAPE) waitForText(expected)
+        }
+        waitForText("ESCAPED")
+        waitForText("Abandoned lab · your run · 100 points")
+        tap("See the other side")
+        waitForText("LOST THE RACE")
+        goHome()
+        tap("Past games →")
+        waitForText("You · race")
+        waitForText("On-device assistant · race")
+        waitForText("0 of 1 · 0%")
+    }
+
+    @Test
+    fun `pausing and leaving a race keeps it`() {
+        start("lab", Difficulty.EASY, GameMode.RACE)
+        runBlocking { caller.call(EscapeAction.LOOK_AROUND) }
+        waitForText("Keypad")
+        tap("Pause")
+        waitForText("Resume")
+        assertNotShown("Keypad")
+        screen.activityRule.scenario.recreate()
+        waitForText("Resume")
+        goHome()
+        tap("Continue")
+        tap("Resume")
+        waitForText("Keypad")
+        tap("Restart")
+        tap("Restart room")
+        waitForText("Waiting for the agent")
+    }
+
     // --- Steering a game -------------------------------------------------------------------------------------------
 
     @Test
@@ -261,24 +337,32 @@ class ScreensTest {
         tapSeed()
         type("Seed, such as 4F2A", SeedCode(SEED).toString())
         tap("Use this seed")
-        tap(if (mode == GameMode.WATCH) "Watch" else "Play")
-        tap(if (mode == GameMode.WATCH) "Start · agent takes over" else "Start · your turn")
-        waitForText("Restart")
+        val (card, button) = when (mode) {
+            GameMode.WATCH -> "Watch" to "Start · agent takes over"
+            GameMode.PLAY -> "Play" to "Start · your turn"
+            GameMode.RACE -> "Race" to "Start · race the agent"
+        }
+        tap(card)
+        tap(button)
+        waitForText(if (mode == GameMode.RACE) "Waiting for the agent" else "Restart")
         assertEquals(GameSetup.EscapeRoom(SeedCode(SEED), venue, difficulty), sessions.status.value?.setup)
     }
 
     private fun playByTapping(venue: String, difficulty: Difficulty) {
         start(venue, difficulty, GameMode.PLAY)
-        solution(venue, difficulty).forEach(::tapMove)
+        solution(venue, difficulty).forEach { move ->
+            tapMove(move, ::tapAndWaitForMove)
+            checkLogged(move)
+        }
         waitForText("ESCAPED")
         assertEquals(100, sessions.status.value?.score)
     }
 
-    private fun tapMove(move: Move) {
+    private fun tapMove(move: Move, tapOn: (String, (SemanticsNodeInteractionCollection) -> SemanticsNodeInteraction) -> Unit) {
         val (first, second) = move.arguments + listOf("", "")
         // What is in the room comes first on the screen, and what can be done with it comes after.
-        fun select(name: String) = tapAndWaitForMove(name) { it.onFirst() }
-        fun act(text: String) = tapAndWaitForMove(text) { it.onLast() }
+        fun select(name: String) = tapOn(name) { it.onFirst() }
+        fun act(text: String) = tapOn(text) { it.onLast() }
         when (move.action) {
             EscapeAction.INSPECT -> select(first)
             EscapeAction.PICK_UP -> { select(first); act("Pick up") }
@@ -291,6 +375,9 @@ class ScreensTest {
             EscapeAction.ESCAPE -> act("Escape")
             else -> error("A solution doesn't need $move")
         }
+    }
+
+    private fun checkLogged(move: Move) {
         val last = assertIs<TraceEvent.Call>(callLog.events.value.last())
         assertEquals(move.action.functionName, last.function)
         assertIs<Outcome.Success>(last.outcome, "$move: ${last.outcome}")
@@ -301,11 +388,19 @@ class ScreensTest {
         text: String,
         pick: (SemanticsNodeInteractionCollection) -> SemanticsNodeInteraction,
     ) {
-        // The call is logged a moment before the room on the screen changes.
-        waitUntilShown(text) { clickable(text, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
         val before = callLog.events.value.size
-        pick(clickable(text, ignoreCase = true)).performScrollTo().performClick()
+        tapWhenShown(text, pick)
         screen.waitUntil(WAIT_MILLIS) { callLog.events.value.size > before }
+        screen.waitForIdle()
+    }
+
+    /** The call is logged a moment before the room on the screen changes, so the next button may take a moment. */
+    private fun tapWhenShown(
+        text: String,
+        pick: (SemanticsNodeInteractionCollection) -> SemanticsNodeInteraction,
+    ) {
+        waitUntilShown(text) { clickable(text, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
+        pick(clickable(text, ignoreCase = true)).performScrollTo().performClick()
         screen.waitForIdle()
     }
 
@@ -338,6 +433,9 @@ class ScreensTest {
     private fun waitForText(text: String, substring: Boolean = false) = waitUntilShown(text) {
         screen.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty()
     }
+
+    private fun assertNotShown(text: String, substring: Boolean = false) =
+        assertEquals(0, screen.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().size, text)
 
     private fun waitUntilShown(text: String, isShown: () -> Boolean) =
         screen.waitUntil("\"$text\" is on the screen", WAIT_MILLIS, isShown)

@@ -55,7 +55,7 @@ class HomeViewModel @Inject constructor(
 
     /** Who made the last function call in this game. Null if nobody has yet. */
     val caller: StateFlow<String?> = combine(games.status, callLog.events) { status, events ->
-        events.lastOrNull { it is TraceEvent.Call }?.agentLabel?.takeIf { status?.mode == GameMode.WATCH }
+        events.lastOrNull { it is TraceEvent.Call }?.agentLabel?.takeIf { status?.mode != GameMode.PLAY }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
     fun pickVenue(venueId: String) {

@@ -27,7 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tharunsaiputta.lockedin.R
 import com.tharunsaiputta.lockedin.core.game.GameMode
 import com.tharunsaiputta.lockedin.core.game.GameSetup
-import com.tharunsaiputta.lockedin.core.run.RunRecord
+import com.tharunsaiputta.lockedin.core.game.Player
 import com.tharunsaiputta.lockedin.game.escape.gen.Difficulty
 import com.tharunsaiputta.lockedin.ui.components.Page
 import com.tharunsaiputta.lockedin.ui.components.Panel
@@ -36,6 +36,8 @@ import com.tharunsaiputta.lockedin.ui.components.TopRow
 import com.tharunsaiputta.lockedin.ui.components.formatTime
 import com.tharunsaiputta.lockedin.ui.components.seedText
 import com.tharunsaiputta.lockedin.ui.home.difficultyLabel
+import com.tharunsaiputta.lockedin.ui.results.endingColor
+import com.tharunsaiputta.lockedin.ui.results.endingLabel
 import com.tharunsaiputta.lockedin.ui.theme.Palette
 import com.tharunsaiputta.lockedin.ui.theme.Type
 import java.text.DateFormat
@@ -87,7 +89,6 @@ private fun WinRates(rates: List<WinRate>) {
 private fun RunRow(past: PastRun, onClick: () -> Unit) {
     val run = past.stored.run
     val shape = RoundedCornerShape(10.dp)
-    val hasEscaped = run.ending == RunRecord.Ending.ESCAPED
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -100,8 +101,9 @@ private fun RunRow(past: PastRun, onClick: () -> Unit) {
             .padding(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            val player = if (run.mode == GameMode.PLAY) Palette.Human else Palette.Agent
-            Text(run.agentLabel, style = Type.Name, color = player)
+            val player = if (run.player == Player.PERSON) Palette.Human else Palette.Agent
+            val name = if (run.mode == GameMode.RACE) stringResource(R.string.in_a_race, run.agentLabel) else run.agentLabel
+            Text(name, style = Type.Name, color = player)
             val difficulty = difficultyText((run.setup as? GameSetup.EscapeRoom)?.difficulty)
             Text("${past.venue} · ${run.setup.seedText()} · $difficulty", style = Type.Small, color = Palette.Muted)
             val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(run.startedAtMillis))
@@ -109,9 +111,9 @@ private fun RunRow(past: PastRun, onClick: () -> Unit) {
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                stringResource(if (hasEscaped) R.string.escaped else R.string.abandoned),
+                stringResource(endingLabel(run.ending)),
                 style = Type.Name,
-                color = if (hasEscaped) Palette.Success else Palette.Muted,
+                color = endingColor(run.ending),
             )
             Text(formatTime(run.timer.elapsedAt(run.endedAtMillis)), style = Type.Code, color = Palette.Text)
             Text(pluralStringResource(R.plurals.points_short, run.tally.score, run.tally.score), style = Type.CodeSmall, color = Palette.Muted)

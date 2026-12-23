@@ -66,31 +66,37 @@ fun PlayScreen(onBack: () -> Unit, onFinished: (runFile: String) -> Unit, model:
                     // The room is hidden, so that a pause can't be used to think for free.
                     Text(stringResource(R.string.paused_text), style = Type.Body, color = Palette.Muted)
                 } else {
-                    Room(status, model)
+                    PlayRoom(status, model)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlainButton(
-                    text = stringResource(if (status.isPaused) R.string.resume_game else R.string.pause_game),
-                    onClick = model::togglePause,
-                    enabled = !status.isOver,
-                    icon = if (status.isPaused) R.drawable.ic_play else R.drawable.ic_pause,
-                    modifier = Modifier.weight(1.2f),
-                )
-                RestartButton(onRestart = model::restart, Modifier.weight(1f))
-                PlainButton(
-                    text = stringResource(R.string.hint_button, Scoring.HINT),
-                    onClick = model::askForHint,
-                    enabled = !status.isPaused && !status.isOver,
-                    modifier = Modifier.weight(1.2f),
-                )
-            }
+            PlayControls(status, model)
         }
     }
 }
 
 @Composable
-private fun Room(status: GameStatus, model: PlayViewModel) {
+fun PlayControls(status: GameStatus, model: PlayViewModel) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PlainButton(
+            text = stringResource(if (status.isPaused) R.string.resume_game else R.string.pause_game),
+            onClick = model::togglePause,
+            enabled = !status.isOver,
+            icon = if (status.isPaused) R.drawable.ic_play else R.drawable.ic_pause,
+            modifier = Modifier.weight(1.2f),
+        )
+        RestartButton(onRestart = model::restart, Modifier.weight(1f))
+        PlainButton(
+            text = stringResource(R.string.hint_button, Scoring.HINT),
+            onClick = model::askForHint,
+            enabled = !status.isPaused && !status.isOver,
+            modifier = Modifier.weight(1.2f),
+        )
+    }
+}
+
+/** Everything the person can see and do in the current room. Has to be inside a column that scrolls. */
+@Composable
+fun PlayRoom(status: GameStatus, model: PlayViewModel) {
     val board = status.board
     RoomGrid(board.objects, highlighted = model.selected, highlight = Palette.Human, onTap = model::select)
     if (board.items.isNotEmpty()) {

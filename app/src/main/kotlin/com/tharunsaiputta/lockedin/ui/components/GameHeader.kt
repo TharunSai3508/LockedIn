@@ -25,9 +25,9 @@ import kotlinx.coroutines.delay
 
 /** Room, venue, seed, time and score. */
 @Composable
-fun GameHeader(status: GameStatus, onBack: () -> Unit) {
+fun GameHeader(status: GameStatus, onBack: () -> Unit, title: String = status.board.roomName) {
     TopRow(
-        title = status.board.roomName,
+        title = title,
         subtitle = stringResource(
             R.string.game_subtitle,
             status.venue,

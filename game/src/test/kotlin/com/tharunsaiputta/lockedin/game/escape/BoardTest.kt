@@ -60,6 +60,22 @@ class BoardTest {
     }
 
     @Test
+    fun `progress grows from none to all, and is complete only after the escape`() {
+        for (venue in Venues.ids) for (difficulty in Difficulty.entries) for (seed in 0 until 25) {
+            val generated = EscapeGenerator().generate(SeedCode(seed), venue, difficulty)
+            val engine = EscapeEngine(generated.game)
+            assertEquals(0, engine.progress().done)
+            for (move in generated.solution.moves) {
+                val before = engine.progress()
+                assertTrue(before.done < before.total, "${generated.seed}: complete before $move")
+                move.play(engine)
+                assertTrue(engine.progress().done >= before.done)
+            }
+            assertEquals(engine.progress().total, engine.progress().done)
+        }
+    }
+
+    @Test
     fun `looking at the board never changes the game`() {
         for (venue in Venues.ids) for (difficulty in Difficulty.entries) for (seed in 0 until 10) {
             val generated = EscapeGenerator().generate(SeedCode(seed), venue, difficulty)

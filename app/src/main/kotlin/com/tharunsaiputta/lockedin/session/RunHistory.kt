@@ -20,9 +20,8 @@ class RunHistory @Inject constructor(@ApplicationContext context: Context) : Run
 
     override suspend fun export(run: RunRecord): String = withContext(Dispatchers.IO) {
         directory.mkdirs()
-        val name = "run-${run.startedAtMillis}.json"
-        File(directory, name).writeText(json.encodeToString(run))
-        name
+        File(directory, run.fileName).writeText(json.encodeToString(run))
+        run.fileName
     }
 
     /** Every run that can be read, newest first. */

@@ -27,9 +27,9 @@ Android game where every action is an AppFunction. No LLM in the app: external a
 - Scoring (plan §3.5): code of wrong length = InvalidArgument, no penalty; right length but wrong = −5; riddle attempts unlimited, −5 each, stronger hint after 3 wrong.
 - UI wording on `main` is neutral: never mention adb or a laptop.
 - AppFunctions: `isDescribedByKDoc = true` everywhere; `suspend` + switch dispatcher; specific `AppFunctionException` subclasses ("not now" = `AppFunctionNotSupportedException`); KDoc content-neutral and caller-neutral, and never mentions another function (call order goes in `app_metadata.xml`); reset gated functions on every new game.
-- A game is Watch (callers play, `sessions.call`) or Play (a person plays, `sessions.tap`); each refuses the other's moves.
+- A game is Watch (callers play, `sessions.call`), Play (a person plays, `sessions.tap`) or Race (both, each on an engine of their own). Nothing one side does may show up on the other; what the person sees of the agent goes through `tickerLineOf`.
 - The game is saved after every call and restored when Android restarts the process: keep new game state in `SavedGame`.
-- Confirmation for `escape`/`accuse` is two-step (plan §5.5); never hold a call open.
+- Confirmation for `escape`/`accuse` is two-step (plan §5.5); never hold a call open. Only exception: starting a race approves the agent's `escape` in it.
 - Match the design tokens in plan §7.
 
 ## Commands

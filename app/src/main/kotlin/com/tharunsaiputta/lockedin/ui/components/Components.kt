@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -55,6 +56,9 @@ val TapHeight = 44.dp
 fun Page(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(modifier.fillMaxSize().background(Palette.Background).safeDrawingPadding()) { content() }
 }
+
+/** Tells whether two panels fit side by side better than one above the other. */
+fun BoxWithConstraintsScope.isWide(): Boolean = maxWidth > maxHeight * 1.3f
 
 /** The top row of every screen but Home. [end] is the place for a timer. */
 @Composable

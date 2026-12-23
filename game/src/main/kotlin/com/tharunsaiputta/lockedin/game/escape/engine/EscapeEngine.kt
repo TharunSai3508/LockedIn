@@ -16,6 +16,7 @@ import com.tharunsaiputta.lockedin.game.escape.model.Item
 import com.tharunsaiputta.lockedin.game.escape.model.ItemDetail
 import com.tharunsaiputta.lockedin.game.escape.model.Named
 import com.tharunsaiputta.lockedin.game.escape.model.ObjectStatus
+import com.tharunsaiputta.lockedin.game.escape.model.Progress
 import com.tharunsaiputta.lockedin.game.escape.model.Room
 import com.tharunsaiputta.lockedin.game.escape.model.RoomObject
 import com.tharunsaiputta.lockedin.game.escape.model.RoomView
@@ -63,6 +64,12 @@ class EscapeEngine(val game: EscapeGame, startState: EscapeState = EscapeState.s
             exits = view.exits,
             wantsCode = room.keypad != null && Flags.keypadSolved(room.id) !in state.flags,
         )
+    }
+
+    /** Never counts as a move, and still works after the game is over. */
+    fun progress(): Progress {
+        val done = game.hints.count { step -> step.doneWhenAny.any { it in state.flags } }
+        return Progress(if (state.escaped) game.hints.size else done, game.hints.size)
     }
 
     private fun statusOf(target: RoomObject): ObjectStatus {

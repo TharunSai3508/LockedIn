@@ -154,6 +154,12 @@ fun HomeScreen(
                         onSelect = { model.pickMode(GameMode.WATCH) },
                     )
                     ChoiceCard(
+                        title = stringResource(R.string.mode_race),
+                        text = stringResource(R.string.mode_race_text),
+                        isSelected = choice.mode == GameMode.RACE,
+                        onSelect = { model.pickMode(GameMode.RACE) },
+                    )
+                    ChoiceCard(
                         title = stringResource(R.string.mode_play),
                         text = stringResource(R.string.mode_play_text),
                         isSelected = choice.mode == GameMode.PLAY,
@@ -163,12 +169,15 @@ fun HomeScreen(
             }
             DifficultyAndSeed(choice, model)
             MainButton(
-                text = stringResource(if (choice.mode == GameMode.WATCH) R.string.start_watch else R.string.start_play),
+                text = stringResource(startLabel(choice.mode)),
                 onClick = model::start,
                 enabled = !model.isStarting,
                 icon = R.drawable.ic_play,
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (choice.mode == GameMode.RACE) {
+                Text(stringResource(R.string.race_approval), style = Type.Small, color = Palette.Muted)
+            }
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 TextLink(stringResource(R.string.open_tools), onOpenTools)
                 TextLink(stringResource(R.string.open_history), onOpenHistory)
@@ -293,7 +302,7 @@ private fun Section(title: Int, content: @Composable () -> Unit) {
     }
 }
 
-/** Two cards side by side, equally high. */
+/** Cards side by side, equally wide and high. */
 @Composable
 private fun CardRow(content: @Composable CardRowScope.() -> Unit) {
     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -330,6 +339,12 @@ private fun TextLink(text: String, onClick: () -> Unit) {
         color = Palette.Muted,
         modifier = Modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = TapHeight).padding(12.dp),
     )
+}
+
+private fun startLabel(mode: GameMode): Int = when (mode) {
+    GameMode.WATCH -> R.string.start_watch
+    GameMode.PLAY -> R.string.start_play
+    GameMode.RACE -> R.string.start_race
 }
 
 private fun venueLabel(id: String): Int = when (id) {

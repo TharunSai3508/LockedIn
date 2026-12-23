@@ -6,6 +6,7 @@ import android.util.Log
 import com.tharunsaiputta.lockedin.core.game.GameMode
 import com.tharunsaiputta.lockedin.core.game.GameSetup
 import com.tharunsaiputta.lockedin.core.game.GameTimer
+import com.tharunsaiputta.lockedin.core.game.Player
 import com.tharunsaiputta.lockedin.core.trace.TraceEvent
 import com.tharunsaiputta.lockedin.game.escape.model.EscapeState
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -21,11 +22,14 @@ data class SavedGame(
     val setup: GameSetup,
     /** Tells whether [setup] still builds the same game after an app update. */
     val fingerprint: Int,
-    val state: EscapeState,
+    /** The progress of each side. Only a race has both. */
+    val states: Map<Player, EscapeState>,
     val mode: GameMode,
     val timer: GameTimer,
+    /** True for a race that hasn't begun. */
+    val isWaiting: Boolean,
     val runFile: String?,
-    val events: List<TraceEvent>,
+    val events: Map<Player, List<TraceEvent>>,
 )
 
 /** Keeps the current game on disk, because Android can close the app between two calls. */

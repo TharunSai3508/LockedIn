@@ -26,9 +26,11 @@
     <string name="venue_spaceship">Spaceship</string>
     <string name="home_mode">Mode</string>
     <string name="mode_watch">Watch</string>
-    <string name="mode_watch_text">The agent plays. You read its tool calls.</string>
+    <string name="mode_watch_text">Read the agent\'s tool calls.</string>
+    <string name="mode_race">Race</string>
+    <string name="mode_race_text">Same room, first out wins.</string>
     <string name="mode_play">Play</string>
-    <string name="mode_play_text">You play the same rooms yourself, by tapping.</string>
+    <string name="mode_play_text">Just you, by tapping.</string>
     <string name="home_difficulty">Difficulty</string>
     <string name="easy">Easy</string>
     <string name="medium">Medium</string>
@@ -44,6 +46,7 @@
     <string name="use_classic">Use the classic lab</string>
     <string name="start_watch">Start · agent takes over</string>
     <string name="start_play">Start · your turn</string>
+    <string name="start_race">Start · race the agent</string>
     <string name="open_tools">See the AppFunctions this game exposes</string>
     <string name="open_history">Past games</string>
 
@@ -94,6 +97,18 @@
     <string name="go_to">Go to: %1$s</string>
     <string name="escape">Escape</string>
 
+    <!-- Race -->
+    <string name="race_title">Race · %1$s</string>
+    <string name="agent">Agent</string>
+    <string name="steps">%1$d / %2$d steps</string>
+    <string name="race_waiting_title">Waiting for the agent</string>
+    <string name="race_waiting_text">Ask your assistant to play Locked In. The room opens and the clock starts with its first call.</string>
+    <string name="race_approval">In a race, the agent may escape without asking you. Starting the race is your approval.</string>
+    <string name="race_start_now">Start now</string>
+    <string name="race_ticker">AGENT · LIVE</string>
+    <string name="race_no_calls">No calls yet.</string>
+    <string name="race_thinking">thinking…</string>
+
     <!-- Tool inspector -->
     <string name="tools_title">AppFunctions</string>
     <string name="tools_subtitle">Live from Android · same tools for every room · %1$d of %2$d on</string>
@@ -104,9 +119,14 @@
 
     <!-- Results, replay and history -->
     <string name="escaped">Escaped</string>
+    <string name="lost">Lost the race</string>
     <string name="abandoned">Abandoned</string>
     <string name="agent_run">agent run</string>
     <string name="your_run">your run</string>
+    <string name="race_result">Race result</string>
+    <string name="race_won">%1$s · won</string>
+    <string name="race_other_side">See the other side</string>
+    <string name="in_a_race">%1$s · race</string>
     <string name="moments">Moments worth replaying</string>
     <string name="moment_recovery">%1$s failed: “%2$s” Then %3$s worked.</string>
     <string name="moment_quick_use">Used %1$s() %2$s after it became available.</string>
@@ -134,4 +154,5 @@
     <plurals name="errors_label"><item quantity="one">error</item><item quantity="other">errors</item></plurals>
     <plurals name="unlocks_label"><item quantity="one">tool unlocked</item><item quantity="other">tools unlocked</item></plurals>
     <plurals name="hints_label"><item quantity="one">hint used</item><item quantity="other">hints used</item></plurals>
+    <plurals name="hints_cost_label"><item quantity="one">hint used (−%1$d)</item><item quantity="other">hints used (−%1$d)</item></plurals>
 </resources>

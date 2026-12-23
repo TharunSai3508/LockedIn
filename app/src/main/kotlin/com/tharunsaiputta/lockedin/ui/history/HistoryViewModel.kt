@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
-/** How one player did at one difficulty. An abandoned run counts as not won. */
+/** How one player did at one difficulty. A lost race and an abandoned run count as not won. */
 data class WinRate(val player: String, /** Null for the classic lab. */ val difficulty: Difficulty?, val won: Int, val played: Int) {
     val percent: Int get() = won * 100 / played
 }
