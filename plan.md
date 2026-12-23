@@ -315,17 +315,24 @@ adb shell cmd app_function list-app-functions --package <pkg>
 adb shell "cmd app_function execute-app-function --package <pkg> \
    --function '<fully.qualified.Class#method>' --parameters '<json>'"
 ```
-Capture real outputs (success, each exception type, disabled function, unknown function) into `bridge/tests/fixtures/`. Record: whether list output includes enabled state, debug-build requirements, latency.
+Real outputs are kept in `bridge/tests/fixtures/`. Seen on the API 37 emulator (2026-12-23):
+- A result is JSON on standard output, exit code 0. Every value is a list, also single ones. `--brief-yaml` is shorter.
+- An error is one line on **standard output**, exit code 255: `Error executing app function: …AppFunctionException: <message> (code <number>). See logcat for more details.` 1001 = a missing or wrong parameter, 1002 = disabled, 1003 = unknown function or package, 1500 = the app's own "not found". An unknown package lists as `{}`.
+- The list has a runtime `enabled` value (0 or 1) only for functions whose state was ever set, here the 4 gated ones. The others show just `enabledByDefault`. `is-enabled --package … --function …` answers `true` or `false` for any function.
+- A call takes about 1 s. The first one after the device starts took 16 to 26 s, and before that the command answers "User is not unlocked" for a few seconds. `--timeout-duration` is 30 s by default.
 
 ### 6.2 `:demo-hooks` module (debugImplementation only)
 Never declares an AppFunction service: the app's single service is `GameAppFunctionService` in `:app`.
-- `BridgeReceiver` — `adb shell am broadcast -n <pkg>/<receiver> -a <action> …`: `HELLO --es agent "<label>"`, `SAY --es text "<…>"` (→ `TraceEvent.Note`), `NEW_GAME --es game … --es venue … --es difficulty … --es seed …`, `PAUSE` / `RESUME`. Calls `GameControl`.
-- `StatusProvider` — `adb shell content query --uri content://<pkg>.demo/status` → JSON: active game, seed, room, game over, outcome, score, currently enabled function IDs, last run file.
+- `BridgeReceiver` — `adb shell am broadcast -n <pkg>/<receiver> -a <action> …`: `HELLO --es agent "<label>"`, `SAY --es text "<…>"` (→ `TraceEvent.Note`), `NEW_GAME --es game … --es venue … --es difficulty … --es seed …`, `PAUSE` / `RESUME`. Calls `GameControl`. Names and texts are cut to a sensible length, and `SAY` is ignored while a person plays alone.
+  - `NEW_GAME` starts Watch games only. Starting a race approves the agent's escape, so only the person can do that, on the phone.
+  - **Nothing here can approve an `escape` or `accuse`.** That stays a tap on the phone.
+- The receiver and the provider require the `DUMP` permission, which the adb shell holds and ordinary apps can't get.
+- `StatusProvider` — `adb shell content query --uri content://<pkg>.demo/status` → one row with JSON: active game, seed, room, game over, outcome, score, currently enabled function IDs, last run file. In a race it shows only the agent's side and who won; while a person plays alone, only that they do.
 - `BridgeAgentLabelProvider` — replaces the default label with the latest `HELLO`.
 - `ConnectScreen` + `HomeExtra` implementation (Connect artboard; Home pill links to it).
 
 ### 6.3 `bridge/lockedin_bridge` (Python)
-- `adb.py`: device selection (`-s`, `ANDROID_SERIAL`), USB or Wi-Fi (`adb pair`, `adb connect`), quoting (`shlex.quote` for the remote shell), timeouts (15 s), retries, output parsing with fixture tests.
+- `adb.py`: device selection (`-s`, `ANDROID_SERIAL`), USB or Wi-Fi (`adb pair`, `adb connect`), quoting (`shlex.quote` for the remote shell), timeouts (40 s, just above the command's own 30 s), retries, output parsing with fixture tests.
 - `mcp_server.py` (stdio, any MCP client): on `initialize`, read the client name and send `HELLO` (`--agent-name` overrides). Agent-neutral server instructions: list functions first; only enabled functions work; re-list after unlock/lock; read errors, they contain hints; use `say` to narrate briefly. Tools: `list_app_functions()`, `execute_app_function(function, parameters)` (short or full names), `say(text)`. No game logic.
 - `cli.py` — `lockedin list | call | say | hello | new-game | status | replay | bench`.
 - `replay.py` — re-executes a recorded run through adb on the same seed (no LLM, no network).
@@ -408,7 +415,7 @@ Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" lin
 Each D-phase starts by merging the latest `main`.
 
 **D1 — adb reality check + demo hooks**
-- `:demo-hooks` module (BridgeReceiver, StatusProvider, BridgeAgentLabelProvider), adb fixtures, `scripts/adb_playthrough.sh <seed>` (plays a seed end-to-end with raw adb using the solver's solution).
+- `:demo-hooks` module (BridgeReceiver, StatusProvider, BridgeAgentLabelProvider), adb fixtures, `scripts/adb_playthrough.sh <seed>` (plays a seed end-to-end with raw adb using the solver's solution, and waits for a tap on Allow; an emulator-only option taps it for unattended checks).
 - ✅ Fixtures captured; playthrough passes; gating and confirmation correct via adb; status JSON correct throughout.
 
 **D2 — bridge**
@@ -507,6 +514,7 @@ Takeaway: build the functions once; who may call them is Android's policy, not y
 - M3: `AppFunctionNotSupportedException` for "not now"; `moveTo` returns `ActionResult`; the game is saved after every call; `HomeExtras` and `RunHistory` move to M4; tests split between Robolectric and a device (2026-12-23).
 - M4: a Play mode for one person, which Race builds on; no Room database, History reads the run files; the engine offers a read-only `board()` for the screen (2026-12-23).
 - M5: a race waits for the agent's first call, needs no approval for the agent's escape, and leaves one record per side; the ticker shows nothing that would give an answer away (2026-12-23).
+- D1: the demo hooks answer only to adb and can neither approve a final action nor start a race (2026-12-23).
 
 ## 12. References (check before coding)
 
