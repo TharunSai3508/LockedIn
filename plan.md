@@ -87,7 +87,7 @@ Keeping the demo diff additive keeps merges from `main` painless.
 | Java target | 17 |
 | Gradle JDK | **21**, JetBrains Runtime, the one Android Studio bundles (vendor and version pinned in `gradle/gradle-daemon-jvm.properties`) |
 | Device (`main`) | Android 16+ phone (preferred) or emulator; API 36.0 is enough |
-| Device (demo branch) | **API 36.1+** (Android 16 QPR2) phone or emulator: API 36.0 has no `cmd app_function` shell command. Check with `adb shell getprop ro.build.version.sdk_full` |
+| Device (demo branch) | Android 16+ phone or emulator. On API 36.1+ (Android 16 QPR2) adb calls the functions itself; API 36.0 has no `cmd app_function` shell command, so there the app calls its own (§6.1). Check with `adb shell getprop ro.build.version.sdk_full` |
 | Laptop (demo branch) | platform-tools (`adb`), Python 3.11+, an MCP client (Claude Desktop / Claude Code) |
 
 No Firebase, no API keys, no model SDK anywhere.
@@ -309,7 +309,7 @@ Everything in this section lives only on `demo/adb-bridge`.
 ```
 
 ### 6.1 What adb gives us (verify in D1)
-Needs API 36.1+. On API 36.0 every `cmd app_function` call answers "No shell command implementation." (seen on a vivo V2403 and an Infinix X6871, 2026-12-22). `execute-app-function` arrived in Android 16 QPR1 and `list-app-functions` in QPR2.
+The commands below need API 36.1+. On API 36.0 every `cmd app_function` call answers "No shell command implementation." (seen on a vivo V2403 and an Infinix X6871, 2026-12-22). `execute-app-function` arrived in Android 16 QPR1 and `list-app-functions` in QPR2.
 ```
 adb shell cmd app_function list-app-functions --package <pkg>
 adb shell "cmd app_function execute-app-function --package <pkg> \
@@ -320,6 +320,13 @@ Real outputs are kept in `bridge/tests/fixtures/`. Seen on the API 37 emulator (
 - An error is one line on **standard output**, exit code 255: `Error executing app function: …AppFunctionException: <message> (code <number>). See logcat for more details.` 1001 = a missing or wrong parameter, or one the game rejects, 1002 = disabled, 1003 = unknown function or package, 1500 = the app's own "not found", 3501 = not possible right now (locked, paused, waiting for approval, over). An unknown package lists as `{}`.
 - The list has a runtime `enabled` value (0 or 1) only for functions whose state was ever set, here the 4 gated ones. The others show just `enabledByDefault`. `is-enabled --package … --function …` answers `true` or `false` for any function.
 - A call takes about 1 s. The first one after the device starts took 16 to 26 s, and before that the command answers "User is not unlocked" for a few seconds. `--timeout-duration` is 30 s by default.
+
+**On API 36.0** the bridge asks the debug app to call its own functions through `AppFunctionManager`. Android then sees the app as the caller, not adb. The answers and error codes are the same:
+```
+adb shell content call --uri content://<pkg>.demo --method list
+adb shell "content call --uri content://<pkg>.demo --method execute --arg '<json with function and parameters>'"
+```
+A room played this way ended in an escape on a vivo V2403 (2026-12-24), at about 1.3 s a call. Other API 36.0 phones are untested.
 
 ### 6.2 `:demo-hooks` module (debugImplementation only)
 Never declares an AppFunction service: the app's single service is `GameAppFunctionService` in `:app`.
@@ -482,7 +489,7 @@ Takeaway: build the functions once; who may call them is Android's policy, not y
 | AppFunctions API names differ from this plan | Verify in M0/M3 against reference and samples |
 | `cmd app_function` output/flags differ from docs | D1 fixtures and parser tests |
 | adb execution blocked on some builds | Demo uses a debug build on a dev device; confirm in D1 |
-| Demo phone is on API 36.0, so adb can't reach AppFunctions | Use an API 37 emulator for the demo branch, unless an API 36.1+ phone turns up |
+| Demo phone is on API 36.0, so adb can't reach AppFunctions | The app calls its own functions when adb asks (§6.1); if a phone doesn't allow that, use an API 37 emulator |
 | Quoting bugs (JSON through `adb shell`) | Single quoting helper + tests |
 | Long-held calls time out (adb or an on-device assistant) | Two-step ConfirmationGate never holds a call open |
 | AGP 9.x + KSP + Hilt compatibility | Check versions together in M0; pin a known-good set and record it in README |
@@ -507,7 +514,7 @@ Takeaway: build the functions once; who may call them is Android's policy, not y
 - The engine is authoritative; gating is only a discovery hint (2026-12-22).
 - Scoring: wrong-length codes are free, wrong codes and riddle answers −5, unlimited riddle attempts (2026-12-22).
 - Gradle runs on Android Studio's JDK 21 (2026-12-22).
-- API 36.0 devices are fine for `main`; the demo branch needs API 36.1+ and uses an API 37 emulator (2026-12-22).
+- API 36.0 devices are fine for `main`; the demo branch needs API 36.1+ and uses an API 37 emulator (2026-12-22; the demo branch now also runs on API 36.0, see D2).
 - **Two branches**: `main` stays clean and shareable for Google validation; all adb/bridge/demo code lives on `demo/adb-bridge`, merged one way from `main` (2026-12-10).
 
 - M2: riddle terminal switched off until the last lock is solved; venues in `:game` resources, read with `kotlinx.serialization`; `printRoom` is a Gradle task (2026-12-23).
@@ -515,6 +522,7 @@ Takeaway: build the functions once; who may call them is Android's policy, not y
 - M4: a Play mode for one person, which Race builds on; no Room database, History reads the run files; the engine offers a read-only `board()` for the screen (2026-12-23).
 - M5: a race waits for the agent's first call, needs no approval for the agent's escape, and leaves one record per side; the ticker shows nothing that would give an answer away (2026-12-23).
 - D1: the demo hooks answer only to adb and can neither approve a final action nor start a race (2026-12-23).
+- D2: on API 36.0 the app calls its own functions when adb asks it to; tried on a real phone (2026-12-24).
 
 ## 12. References (check before coding)
 
