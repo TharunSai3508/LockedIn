@@ -44,7 +44,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.tharunsaiputta.lockedin.R
 import com.tharunsaiputta.lockedin.core.game.GameMode
 import com.tharunsaiputta.lockedin.core.game.GameStatus
@@ -82,6 +85,13 @@ fun HomeScreen(
         model.opened?.let {
             onOpenGame(it)
             model.onOpened()
+        }
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            model.awaitGameFromElsewhere()
+            onOpenGame(GameMode.WATCH)
         }
     }
 

@@ -271,6 +271,35 @@ class ScreensTest {
     }
 
     @Test
+    fun `a game to watch that starts elsewhere opens by itself, but only once`() {
+        waitForText("Can the agent escape?")
+        val setup = GameSetup.EscapeRoom(SeedCode(SEED), "lab", Difficulty.EASY)
+        runBlocking { sessions.newGame(setup, GameMode.WATCH) }
+        waitForText("INCOMING · On-device assistant")
+
+        goHome()
+        // A change in the same game must not open it again.
+        runBlocking { caller.call(EscapeAction.LOOK_AROUND) }
+        screen.waitForIdle()
+        screen.onNode(hasText("Can the agent escape?")).assertIsDisplayed()
+
+        runBlocking { sessions.newGame(setup, GameMode.WATCH) }
+        waitForText("INCOMING · On-device assistant")
+        waitForText("0 calls · 0 errors")
+    }
+
+    @Test
+    fun `a game for the person that starts elsewhere stays behind Continue`() {
+        waitForText("Can the agent escape?")
+        for (mode in listOf(GameMode.PLAY, GameMode.RACE)) {
+            runBlocking { sessions.newGame(GameSetup.EscapeRoom(SeedCode(SEED), "lab", Difficulty.EASY), mode) }
+            waitForText("Continue")
+            screen.waitForIdle()
+            screen.onNode(hasText("Can the agent escape?")).assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun `restart asks first, then starts the same room again`() {
         start("lab", Difficulty.EASY, GameMode.WATCH)
         runBlocking { caller.call(EscapeAction.ENTER_CODE, "00") }

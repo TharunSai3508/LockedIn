@@ -20,6 +20,7 @@ import kotlin.random.Random
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -88,6 +89,13 @@ class HomeViewModel @Inject constructor(
             games.newGame(picked.setup, picked.mode)
             opened = picked.mode
         }
+    }
+
+    /** Returns once something other than Home, such as an extension, has started a game to watch. */
+    suspend fun awaitGameFromElsewhere() {
+        // A game that was already there, or that is only now loaded from disk, waits behind Continue.
+        val since = System.currentTimeMillis()
+        games.status.first { it?.mode == GameMode.WATCH && !it.isOver && it.timer.startedAtMillis >= since && !isStarting }
     }
 
     /** Home has moved on to the game's screen. Prepares a fresh room for the next visit. */

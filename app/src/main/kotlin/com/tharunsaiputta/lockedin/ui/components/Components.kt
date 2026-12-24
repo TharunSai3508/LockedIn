@@ -34,6 +34,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -41,6 +43,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tharunsaiputta.lockedin.R
@@ -130,6 +133,35 @@ fun PlainButton(
     AppButton(
         text, onClick, modifier, enabled, Palette.Surface, Palette.Text, BorderStroke(1.dp, Palette.Border), icon, Type.Button,
     )
+}
+
+/** Buttons side by side, sharing the room that is left. If their texts don't fit on one line each, they get two rows. */
+@Composable
+fun ButtonRow(content: @Composable () -> Unit) {
+    Layout(content) { buttons, constraints ->
+        val gap = 8.dp.roundToPx()
+        val wanted = buttons.associateWith { it.maxIntrinsicWidth(Constraints.Infinity) }
+        fun roomLeft(row: List<Measurable>) = constraints.maxWidth - gap * (row.size - 1) - row.sumOf(wanted::getValue)
+
+        val rows = if (roomLeft(buttons) >= 0) listOf(buttons) else buttons.chunked((buttons.size + 1) / 2)
+        val placed = rows.map { row ->
+            val extra = roomLeft(row) / row.size
+            val widths = row.map { (wanted.getValue(it) + extra).coerceAtLeast(0) }
+            val height = row.zip(widths).maxOf { (button, width) -> button.minIntrinsicHeight(width) }
+            row.zip(widths).map { (button, width) -> button.measure(Constraints.fixed(width, height)) }
+        }
+        layout(constraints.maxWidth, placed.sumOf { it.first().height } + gap * (placed.size - 1)) {
+            var y = 0
+            for (row in placed) {
+                var x = 0
+                for (button in row) {
+                    button.placeRelative(x, y)
+                    x += button.width + gap
+                }
+                y += row.first().height + gap
+            }
+        }
+    }
 }
 
 @Composable
