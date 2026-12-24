@@ -40,3 +40,4 @@ Android game where every action is an AppFunction. No LLM in the app: external a
 - Clean check (main): `scripts/check_main_clean.sh`
 - Manual AppFunction check: see README (`adb shell cmd app_function list-app-functions --package <pkg>`)
 - Demo branch: play a room over adb with `scripts/adb_playthrough.sh 4F2A lab medium` (`--tap-allow` on an emulator); real adb outputs are in `bridge/tests/fixtures/`
+- Demo branch: bridge tests, no device needed: `python -m pip install -e ./bridge`, then `python -m unittest discover -s bridge/tests`

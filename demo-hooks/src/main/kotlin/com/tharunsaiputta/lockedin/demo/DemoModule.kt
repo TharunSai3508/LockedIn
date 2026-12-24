@@ -25,6 +25,8 @@ interface DemoEntryPoint {
     fun commands(): BridgeCommands
 
     fun gameControl(): GameControl
+
+    fun ownFunctions(): OwnFunctions
 }
 
 /** Waits a moment for the saved game, in case Android has only just started the app. Null if there is no game. */

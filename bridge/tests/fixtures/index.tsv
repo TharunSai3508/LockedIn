@@ -21,3 +21,6 @@ error_paused.txt	255	cmd app_function execute-app-function --package com.tharuns
 status_paused.txt	0	content query --uri content://com.tharunsaiputta.lockedin.demo/status
 hook_resume.txt	0	am broadcast --include-stopped-packages -n com.tharunsaiputta.lockedin/.demo.BridgeReceiver -a RESUME
 error_not_allowed.txt	255	cmd app_function execute-app-function --package com.tharunsaiputta.lockedin --function 'com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#escape' --parameters '{}'
+own_list.txt	0	content call --uri content://com.tharunsaiputta.lockedin.demo --method list
+own_result.txt	0	content call --uri content://com.tharunsaiputta.lockedin.demo --method execute --arg '{"function":"com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#lookAround","parameters":{}}'
+own_error.txt	0	content call --uri content://com.tharunsaiputta.lockedin.demo --method execute --arg '{"function":"com.tharunsaiputta.lockedin.appfunctions.BaseGameAppFunctionService#inspect","parameters":{"target":"crowbar"}}'

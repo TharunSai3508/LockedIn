@@ -22,6 +22,7 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.appfunctions)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 }

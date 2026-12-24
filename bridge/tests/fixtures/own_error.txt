@@ -1,0 +1,1 @@
+Result: Bundle[{json={"errorCode":1500,"errorMessage":"There is no \"crowbar\" here. You see: painting, desk drawer, bookshelf, wall, keypad door, small key."}}]

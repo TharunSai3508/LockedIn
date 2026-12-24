@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lockedin-bridge"
+version = "0.2.0"
+description = "Lets an agent on a laptop play Locked In on an Android device, over adb"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.4,<3"]
+
+[project.scripts]
+lockedin = "lockedin_bridge.cli:main"
+
+[tool.setuptools]
+packages = ["lockedin_bridge"]

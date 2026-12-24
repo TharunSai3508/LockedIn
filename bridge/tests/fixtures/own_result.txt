@@ -1,0 +1,1 @@
+Result: Bundle[{json={"androidAppfunctionsReturnValue":[{"description":["A dusty study in an abandoned lab. A keypad door is the only way out."],"objects":["painting","desk drawer","bookshelf","wall","keypad door"],"roomCount":[2],"name":["The study"],"exits":[{"isOpen":[false],"leadsTo":["The vault"]}],"items":["small key"],"roomNumber":[1]}]}}]

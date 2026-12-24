@@ -117,4 +117,6 @@ adb shell "content query --uri content://com.tharunsaiputta.lockedin.demo/status
 | `NEW_GAME` | `seed`, `venue`, `difficulty`, or `game classic_lab`. Replaces the current game |
 | `PAUSE`, `RESUME` | none |
 
+To let an agent play, see [`bridge/README.md`](bridge/README.md).
+
 No hook can approve an escape or start a race: both are up to the person at the phone. In a race the status shows only the agent's progress and who won.
