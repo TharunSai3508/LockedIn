@@ -43,15 +43,18 @@ object Palette {
     val Spaceship = Color(0xFF3DDC97)
 }
 
+// Screens from other modules can only reach the tokens through the theme, so each one they need has a role here.
 private val LockedInColors = darkColorScheme(
     primary = Palette.Human,
     onPrimary = Palette.OnHuman,
     secondary = Palette.Agent,
     onSecondary = Palette.OnAgent,
+    tertiary = Palette.Success,
     background = Palette.Background,
     onBackground = Palette.Text,
     surface = Palette.Surface,
     onSurface = Palette.Text,
+    surfaceContainerLowest = Palette.Trace,
     surfaceContainerHigh = Palette.Raised,
     onSurfaceVariant = Palette.Muted,
     outline = Palette.Border,
@@ -98,6 +101,8 @@ fun LockedInTheme(content: @Composable () -> Unit) {
             bodyMedium = Type.Body,
             bodySmall = Type.Small,
             labelLarge = Type.Button,
+            labelMedium = Type.Label,
+            labelSmall = Type.Code,
             headlineSmall = Type.Title,
         ),
         content = content,

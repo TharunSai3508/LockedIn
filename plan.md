@@ -362,7 +362,7 @@ Design tokens:
 Wording on `main` is neutral and never mentions adb or a laptop, even where the artboards do: Watch panel "Incoming · <agent label>", Race ticker "Agent · live", Cold case panel "Incoming calls".
 
 Screens on `main`:
-1. **Home**: agent status pill (on `main`: "Waiting for an assistant" → "On-device assistant" after the first call; not a link), game, venue, mode, difficulty + seed + shuffle, Start, Tool inspector link, link to past games, `HomeExtra` slot. While a game is running, a card to continue it. Cold case says "Coming later" until M6.
+1. **Home**: agent status pill (on `main`: "Waiting for an assistant" → "On-device assistant" after the first call; not a link), game, venue, mode, difficulty + seed + shuffle, Start, Tool inspector link, link to past games, `HomeExtra` slot. While a game is running, a card to continue it. A Watch game that something else starts while Home is open opens by itself. Cold case says "Coming later" until M6.
 2. **Watch**: header (room, venue, seed, room n of m, timer, score) · room card · incoming calls panel labelled with the agent label (calls, results, notes, unlock/lock banners) · approval card for `escape` · Pause / Restart (asks first) / Tools. The room shows only what the player can know, so nothing is marked "clue found".
 3. **Play** (M4) — the Race layout without the agent: tappable room, card for the selected thing, keypad, riddle, hint. While paused, the room is hidden.
    **Race** (M5): the Play screen plus progress bars (You / Agent, in hint steps) and a live agent ticker. The ticker hides codes, riddle answers, settings, results, notes and the arguments of failed calls; the replay shows everything afterwards.
@@ -370,7 +370,10 @@ Screens on `main`:
 5. **Cold case**: suspects, evidence, incoming calls, confirmation card (two-step, 5.5).
 6. **Results** (moments are picked by fixed rules, no AI; "Replay the trace" steps through the recorded calls; a race adds both sides and a link to the other side's run) and **History** (one record per side of a race; losing counts as not won).
 
-Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" linking to Connect, an "Agent" button on Watch.
+Demo branch adds: **Connect** screen, the pill becomes "● <agent> via adb" linking to Connect, an "Agent" button on Watch. Connect differs from its artboard:
+- The commands are the bridge's real ones: `lockedin list`, `lockedin mcp-config`, `lockedin call inspect target=desk`. An MCP client starts the bridge itself.
+- There is no ping. Bridge shows when it was last heard, by a command or a function call. After 2 minutes of silence, Bridge, Agent and the Home pill turn grey.
+- The button says "Back", because the screen also opens from Home, without a game.
 
 ---
 
@@ -430,8 +433,8 @@ Each D-phase starts by merging the latest `main`.
 - ✅ Claude Desktop escapes the classic lab ≥ 4/5 and fresh medium seeds ≥ 3/5; phone shows "Claude Desktop" and narration. Claude Code completes a run via the same bridge. A shell-only run via the CLI works. Replay works with the laptop offline.
 
 **D3 — Connect screen and demo UI**
-- ConnectScreen, `HomeExtra` pill/link, Watch "Agent" button.
-- ✅ Matches the Connect artboard; shows phone / bridge / agent status live.
+- ConnectScreen, `HomeExtra` pill/link, Watch "Agent" button. A game started over adb opens by itself if Home is showing (on `main`).
+- ✅ Matches the Connect artboard, apart from the differences in §7; shows phone / bridge / agent status live.
 
 **D4 — bench + per-agent history**
 - ✅ Bench runs 5 medium seeds with Claude Code unattended; results appear in History.

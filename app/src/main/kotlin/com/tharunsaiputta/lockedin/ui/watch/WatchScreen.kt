@@ -31,6 +31,7 @@ import com.tharunsaiputta.lockedin.core.trace.TraceEvent
 import com.tharunsaiputta.lockedin.core.ui.HomeExtra
 import com.tharunsaiputta.lockedin.game.escape.model.normaliseName
 import com.tharunsaiputta.lockedin.session.ApprovalRequest
+import com.tharunsaiputta.lockedin.ui.components.ButtonRow
 import com.tharunsaiputta.lockedin.ui.components.GameHeader
 import com.tharunsaiputta.lockedin.ui.components.ItemChip
 import com.tharunsaiputta.lockedin.ui.components.MainButton
@@ -173,20 +174,18 @@ private fun Controls(
     onOpenTools: () -> Unit,
     onOpenExtra: (HomeExtra) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ButtonRow {
         PlainButton(
             text = stringResource(if (status.isPaused) R.string.resume_game else R.string.pause_game),
             onClick = model::togglePause,
             enabled = !status.isOver,
             icon = if (status.isPaused) R.drawable.ic_play else R.drawable.ic_pause,
-            modifier = Modifier.weight(1.3f),
         )
-        RestartButton(onRestart = model::restart, Modifier.weight(1f))
-        extras.forEach { extra -> PlainButton(extra.label, { onOpenExtra(extra) }, Modifier.weight(1f)) }
+        RestartButton(onRestart = model::restart)
+        extras.forEach { extra -> PlainButton(extra.label, { onOpenExtra(extra) }) }
         MainButton(
             stringResource(R.string.tools),
             onOpenTools,
-            Modifier.weight(1f),
             color = Palette.Agent,
             onColor = Palette.OnAgent,
         )
