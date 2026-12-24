@@ -21,13 +21,19 @@ class BridgeCommands @Inject constructor(
     private val log: IncomingCallLog,
     private val agent: BridgeAgentLabelProvider,
     private val labels: AgentLabelProvider,
+    private val connection: ConnectionStatus,
 ) {
     /**
      * Runs the command [name] and returns a short answer.
      *
      * @throws IllegalArgumentException if there is no such command or its arguments make no sense.
      */
-    suspend fun run(name: String, argument: (String) -> String?): String = when (name) {
+    suspend fun run(name: String, argument: (String) -> String?): String {
+        connection.onCommand()
+        return answer(name, argument)
+    }
+
+    private suspend fun answer(name: String, argument: (String) -> String?): String = when (name) {
         HELLO -> {
             agent.set(argument("agent").tidy(MAX_LABEL))
             "Hello, ${labels.current()}"

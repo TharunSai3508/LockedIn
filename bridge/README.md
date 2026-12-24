@@ -43,6 +43,8 @@ lockedin-env\Scripts\lockedin mcp-config
 2. Tell the agent: *Play Locked In on the connected Android device until you escape.* In Claude Code, do this in an empty folder.
 3. When it wants to escape, a card appears on the device. Tap **Allow**.
 
+To see whether the bridge and the agent have been in touch, tap **Agent** during the game, or the label at the top of Home.
+
 For a race, choose **Race** instead. It begins with the agent's first call. The agent then escapes without asking.
 
 ## Agents with only a terminal
@@ -63,7 +65,7 @@ lockedin say "The key fits."
 
 | Command | What it does |
 |---|---|
-| `lockedin new-game 4F2A manor medium` | Starts a room, or the classic lab with `classic`. On the device, tap **Continue** on Home to watch |
+| `lockedin new-game 4F2A manor medium` | Starts a room, or the classic lab with `classic`. It opens by itself if Home is showing. Otherwise tap **Continue** on Home |
 | `lockedin status` | The state of the game. In a race it never shows the person's side |
 | `lockedin replay` | Plays the last game again without an agent. `--fast` skips the pauses |
 | `lockedin replay last --save run.json` | Saves the last game. Play it later with `lockedin replay run.json` |

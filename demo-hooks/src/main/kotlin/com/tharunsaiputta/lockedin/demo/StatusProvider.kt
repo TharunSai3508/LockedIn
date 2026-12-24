@@ -28,12 +28,14 @@ class StatusProvider : ContentProvider() {
         sortOrder: String?,
     ): Cursor? {
         if (uri.path != "/status") return null
+        hooks().connection().onCommand()
         // Queries and calls from other processes come in on a background thread.
         val report = runBlocking { reportOf(hooks().gameControl().loadedStatus()) }
         return MatrixCursor(arrayOf("json")).apply { addRow(arrayOf(Json.encodeToString(report))) }
     }
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+        hooks().connection().onCommand()
         val functions = hooks().ownFunctions()
         val answer = runBlocking {
             when (method) {

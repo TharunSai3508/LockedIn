@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_button" translatable="false">Agent</string>
+    <string name="connect_pill">● Connect an agent</string>
+    <string name="connect_pill_agent">● %1$s via adb</string>
+    <string name="connect_pill_no_name">● Agent via adb</string>
+
+    <string name="connect_title">Connect an agent</string>
+    <string name="connect_subtitle">Any agent on your laptop, through adb</string>
+    <string name="connect_back">Back</string>
+
+    <string name="connect_phone">Phone</string>
+    <string name="connect_phone_on">USB debugging on · debug build</string>
+    <string name="connect_phone_off">USB debugging off · debug build</string>
+    <string name="connect_bridge">Bridge</string>
+    <string name="connect_bridge_heard">lockedin_bridge · last heard %1$s</string>
+    <string name="connect_bridge_none">Not heard yet</string>
+    <string name="connect_agent">Agent</string>
+    <string name="connect_agent_live">%1$s said hello</string>
+    <string name="connect_agent_no_name">Playing without a name</string>
+    <string name="connect_agent_silent">%1$s · last heard %2$s</string>
+    <string name="connect_agent_none">No agent yet</string>
+    <string name="connect_ready">Ready</string>
+    <string name="connect_not_ready">Not ready</string>
+
+    <string name="connect_just_now">just now</string>
+    <string name="connect_seconds_ago">%1$d s ago</string>
+    <string name="connect_minutes_ago">%1$d min ago</string>
+    <string name="connect_hours_ago">%1$d h ago</string>
+    <string name="connect_long_ago">more than a day ago</string>
+
+    <string name="connect_step_1">1 · Try the bridge on your laptop</string>
+    <string name="connect_code_1" translatable="false">"adb devices     # phone listed\nlockedin list   # 13 functions"</string>
+    <string name="connect_step_2">2 · Add it to any MCP client</string>
+    <string name="connect_code_2" translatable="false">"lockedin mcp-config   # what to add"</string>
+    <string name="connect_step_2_note">Claude Desktop, Claude Code, or any client that speaks MCP. The client starts the bridge itself.</string>
+    <string name="connect_step_3">3 · Shell-only agent? Use the CLI</string>
+    <string name="connect_code_3" translatable="false">"lockedin list\nlockedin call inspect target=desk"</string>
+    <string name="connect_agent_sees">Agent sees</string>
+</resources>
